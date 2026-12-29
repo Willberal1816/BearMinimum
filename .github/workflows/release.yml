@@ -1,0 +1,34 @@
+﻿name: Release BearMinimum
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build release zip
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          mkdir -p dist
+          (cd addon && zip -r "../dist/BearMinimum-${VERSION}.zip" BearMinimum)
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: BearMinimum ${{ github.ref_name }}
+          files: dist/BearMinimum-*.zip
+          body: |
+            BearMinimum ${{ github.ref_name }} for World of Warcraft Retail.
+
+            **Install:**
+            1. Download the `BearMinimum-*.zip` file below.
+            2. Extract the `BearMinimum` folder into `World of Warcraft\_retail_\Interface\AddOns\`.
+            3. Restart WoW or type `/reload` in-game.
