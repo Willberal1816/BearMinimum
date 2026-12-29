@@ -1,0 +1,12 @@
+<Bindings>
+  <Binding name="CLICK BearMinimumRandomMountButton:LeftButton" category="BINDING_HEADER_BEARMINIMUM" />
+  <Binding name="CLICK BearMinimumRepairMountButton:LeftButton" category="BINDING_HEADER_BEARMINIMUM" />
+  <Binding name="CLICK BearMinimumAuctionMountButton:LeftButton" category="BINDING_HEADER_BEARMINIMUM" />
+  <Binding name="CLICK BearMinimumFocusMarkerButton:LeftButton" category="BINDING_HEADER_BEARMINIMUM" />
+  <Binding name="CLICK BearMinimumRaidMarkerCycler:LeftButton" category="BINDING_HEADER_BEARMINIMUM" />
+  <Binding name="CLICK BearMinimumWorldMarkerCycler:LeftButton" category="BINDING_HEADER_BEARMINIMUM" />
+  <Binding name="CLICK BearMinimumFishingAction:LeftButton" category="BINDING_HEADER_BEARMINIMUM" />
+  <Binding name="BEARMINIMUM_TOGGLE_DIAGNOSTICS" category="BINDING_HEADER_BEARMINIMUM">
+    if BearMinimumLiteDiag_Toggle then BearMinimumLiteDiag_Toggle() end
+  </Binding>
+</Bindings>

@@ -1,0 +1,7 @@
+Copyright © 2026 Willbearal#1816. All rights reserved.
+
+CraftSuite is distributed free of charge for use with World of Warcraft.
+
+No part of this addon, including its source code, assets, bundled data, or included functionality, may be copied, modified, redistributed, republished, sold, rebranded, or incorporated into another project without prior written permission from the copyright holder.
+
+World of Warcraft and related marks are trademarks or registered trademarks of Blizzard Entertainment, Inc. CraftSuite is not affiliated with, endorsed by, sponsored by, or approved by Blizzard Entertainment.
