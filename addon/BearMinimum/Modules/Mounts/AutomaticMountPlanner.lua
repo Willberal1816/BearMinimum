@@ -1,6 +1,5 @@
--- TT-127 automatic route owner. The accepted manual import remains separate.
+-- automatic route owner. The accepted manual import remains separate.
 -- Game observations are read-only except explicit/owned user waypoint and mode preference.
-BearMinimum = BearMinimum or {}
 BearMinimum = BearMinimum or {}
 local Data = BearMinimum.AutomaticMountPlannerData
 if not Data then return end
@@ -1360,7 +1359,7 @@ local function torghastTrial(p,player,point)
 end
 -- Exact observed family sources. Shared containers remain one opportunity,
 -- and a phase/reset flag alone never establishes a current Warfront spawn.
--- TT-133: native Warfront contribution state, not a weekly calendar.
+-- native Warfront contribution state, not a weekly calendar.
 -- Exact contribution IDs and captured-state interpretation cross-checked in
 -- SavedInstances Warfront.lua a0fd182d3d750aa6de4f0da0db8569dba4d530c9
 -- and InvasionTimer Warfront.lua bb59f950a79b68aed749a714db7f0e257115808a.
@@ -1517,7 +1516,7 @@ local function observedTarget()
     if not str(guid) or not boolean(attackable) or not attackable or not boolean(dead) or dead then return nil end
     return tonumber(guid:match("^Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)%-"))
 end
--- TT-152: a documented outdoor search is not a confirmed spawn or loot attempt.
+-- a documented outdoor search is not a confirmed spawn or loot attempt.
 -- Explicit source notes and coordinates are required; event-only sources retain
 -- their original live-event gates. Unknown mount loot flags never become Ready.
 function Auto:DocumentedRareSearch(p,player,point)
@@ -1539,7 +1538,7 @@ function Auto:DocumentedRareSearch(p,player,point)
         local complete=C_QuestLog and call(C_QuestLog.IsQuestFlaggedCompleted,p.searchQuest)
         if not boolean(complete) or not complete then return nil,"Recorded source access prerequisite not observed complete.",true end
     end
-    -- TT-158: Sabriel's once-daily summon is a separate completed attempt.
+    -- Sabriel's once-daily summon is a separate completed attempt.
     if p.dailySummonFlag then
         local summoned=C_QuestLog and call(C_QuestLog.IsQuestFlaggedCompleted,p.dailySummonFlag)
         if boolean(summoned) and summoned then
@@ -3447,7 +3446,7 @@ function Auto:RouteGeography(map,cache)
     cache[original]={zone,continent}
     return zone,continent
 end
--- TT-152: acquisition effort is the outer itinerary boundary. Geography
+-- acquisition effort is the outer itinerary boundary. Geography
 -- groups farms only inside that tier. Map IDs stay exact for pins; only the
 -- grouping key aliases geographically identical phases.
 Auto.farmRegionMaps={
@@ -3597,7 +3596,7 @@ function Auto:GroupFarmTier(eligible,player,arrivalRegion)
                     if from and phases[from[1]] and phaseOrder[1]~=from[1] then
                         for i,v in ipairs(phaseOrder) do if v==from[1] then table.remove(phaseOrder,i);table.insert(phaseOrder,1,v);break end end
                     end
-                    -- TT-157: search original Uldum before switching to Ishak.
+                    -- search original Uldum before switching to Ishak.
                     -- Apply only when both specific farms are admitted.
                     if g.zone==249 and phases[249] and phases[1527] then
                         local figurines,ishak
@@ -4148,7 +4147,7 @@ local function build()
                     made=true;conditional=true
                 else reason=why or reason;needsPrereq=prereq==true end
             elseif p.kind=="figurine_search" and player.legacy and point and point[1]==249 then
-                -- TT-159: the provisional travel target is also the fixed first site.
+                -- the provisional travel target is also the fixed first site.
                 local first=p.ref=="4:98" and p.points[1] or point
                 add(actions,byKey,p,col,"figurine:"..p.ref,7,"Search original Uldum figurines",Auto:ApproachNote(player,249)..p.condition,first,{conditional=true})
                 made=true;conditional=true
@@ -4371,7 +4370,7 @@ local function readyEntry(e,dragonRoute)
     end
     return false
 end
--- TT-144/145: Ryan prefers the ready Shadowlands engineering wormhole for
+-- default preference is the ready Shadowlands engineering wormhole for
 -- Maldraxxus and Revendreth over indirect mapped arrivals such as Cypher of Relocation.
 -- Use the existing documented selectable destination, not fabricated coordinates.
 function Auto:PreferredShadowlandsWormholeLabel(entry,map)
@@ -4461,7 +4460,7 @@ function Auto:DreamwayRoute(map,faction)
     if not str(class) or class~="DRUID" then return nil end
     if map==62 then return "Emerald Dreamway: take the Mount Hyjal portal, then fly to Darkshore.",198,"Fly from Mount Hyjal to Darkshore." end
     if map==42 then return "Emerald Dreamway: take the Duskwood portal, then fly to Deadwind Pass (Karazhan).",47,"Fly from Duskwood to Deadwind Pass (Karazhan)." end
-    -- TT-147: Ryan-confirmed Alliance Druid shortcut to both Uldum phases.
+    -- confirmed Alliance Druid shortcut to both Uldum phases.
     if faction=="Alliance" and (map==249 or map==1527) then
         return "Emerald Dreamway: take the Mount Hyjal portal, then Stormwind, then Uldum.",198,"Mount Hyjal: take the Stormwind portal, then the Uldum portal."
     end
@@ -4720,7 +4719,7 @@ function Auto:SortedSpawnLocations(a,player)
         end
         if #group==0 then origin=pending[1]
         else
-            -- TT-159: fixed full figurine loop, with its recorded first and
+            -- fixed full figurine loop, with its recorded first and
             -- last sites nearest Zidormi. Never renumber it by arrival position.
             local ordered
             if a.key=="figurine:4:98" and map==249 then
@@ -4859,7 +4858,7 @@ local function referenceReward(row,name,p,index)
     if seen and prereq and not unknown then return "Prerequisites needed" end
     return "Source needs verification"
 end
--- TT-127: presentation-only map ancestry, requirements and achievement links.
+-- presentation-only map ancestry, requirements and achievement links.
 -- Exact exterior zones for retained encounter criteria that have no pin.
 -- Sources: Wowhead Dungeon and Raid Entrances (8974), UiMapID reference.
 -- These IDs are display-only; never change navigation, eligibility or lockouts.

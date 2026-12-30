@@ -1,10 +1,9 @@
--- BearMinimum TT-046: character-safe Druid combat-mount preload selection.
+-- BearMinimum character-safe Druid combat-mount preload selection.
 -- MountActions intentionally preloads a skyriding mount for special encounter
 -- flight windows where normal location usability can be false. Preserve that
 -- behavior while excluding mounts whose Blizzard usability error explicitly
 -- requires a different player class.
 
-BearMinimum = BearMinimum or {}
 BearMinimum = BearMinimum or {}
 
 local MountActions = BearMinimum.MountActions

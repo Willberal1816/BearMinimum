@@ -1,12 +1,11 @@
--- TT-081: Prey quest handoff boundary correction.
+-- Prey quest handoff boundary correction.
 -- Blizzard can continue reporting the just-finished Prey quest briefly while the
 -- next quest is being accepted. Wait for the accepted quest to become the live
 -- Prey quest, then force one bounded Objective Tracker rebuild so the verified
 -- Prey presentation cannot inherit the prior hunt's Final/Go Kill Boss state.
--- TT-099: lifecycle polling is limited to actual Prey quests and is suspended
+-- lifecycle polling is limited to actual Prey quests and is suspended
 -- inside any instance and during vehicle/override/possess transitions.
 
-BearMinimum = BearMinimum or {}
 BearMinimum = BearMinimum or {}
 
 local pendingToken = 0

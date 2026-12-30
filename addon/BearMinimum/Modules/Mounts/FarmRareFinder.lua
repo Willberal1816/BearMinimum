@@ -1,4 +1,4 @@
--- TT-127: current-farm rare finder, separate from nameplate and map ownership.
+-- current-farm rare finder, separate from nameplate and map ownership.
 -- Fabious (65090) and Elusive Quickhoof (162681) identities:
 -- https://www.wowhead.com/npc=65090/fabious
 -- https://www.wowhead.com/npc=162681/elusive-quickhoof

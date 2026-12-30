@@ -2,10 +2,9 @@
 -- Blizzard keeps quest/objective ownership. BearMinimum observes the dedicated
 -- Prey widget, hides only that widget from deferred normal addon execution, and
 -- adds stage progress through Blizzard's own Objective Tracker progress-bar API.
--- TT-099: the presentation owner is inert without a live Prey hunt, inside
+-- the presentation owner is inert without a live Prey hunt, inside
 -- any instance, or during vehicle/override/possess ownership transitions.
 
-BearMinimum = BearMinimum or {}
 BearMinimum = BearMinimum or {}
 
 local FEATURE_KEY = "preyObjectiveTracker"

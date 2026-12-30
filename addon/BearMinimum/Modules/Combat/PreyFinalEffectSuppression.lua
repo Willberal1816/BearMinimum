@@ -2,7 +2,7 @@
 -- Blizzard owns Prey quest state, map pins, and widget lifecycle. BearMinimum
 -- suppresses only the intrusive Prey power-bar visual and its Final scripted
 -- model-scene effect. World-map data providers and pins are intentionally untouched.
--- TT-099: no visual mutation occurs without a live Prey hunt, inside any
+-- no visual mutation occurs without a live Prey hunt, inside any
 -- instance, or during vehicle/override/possess ownership transitions.
 
 local preySetupHooked = false

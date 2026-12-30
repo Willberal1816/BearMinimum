@@ -1,7 +1,6 @@
--- TT-126: Compact, one-step Simple Armory travel/farming guide.
+-- Compact, one-step Simple Armory travel/farming guide.
 -- Addon-owned docked panel; read-only World Map visibility observation.
 -- Blizzard's map layout/tabs and existing Teleports controls remain untouched.
-BearMinimum = BearMinimum or {}
 BearMinimum = BearMinimum or {}
 local Planner = BearMinimum.SimpleArmoryMountPlanner
 if not Planner then return end

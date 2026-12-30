@@ -2,7 +2,6 @@
 -- Keybindable random, repair, and auction-house mount helpers.
 
 BearMinimum = BearMinimum or {}
-BearMinimum = BearMinimum or {}
 
 local BearMinimum = BearMinimum
 local MountActions = BearMinimum.MountActions or {}

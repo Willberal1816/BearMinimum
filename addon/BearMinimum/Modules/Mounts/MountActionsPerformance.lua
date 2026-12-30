@@ -1,9 +1,8 @@
--- BearMinimum TT-064: keep One Button Travel mount-catalog caching stable.
+-- BearMinimum keep One Button Travel mount-catalog caching stable.
 -- MountActions.lua deliberately checks live Blizzard usability when selecting a
 -- mount. Rebuilding the complete collected-mount catalog on transient usability
 -- events is therefore unnecessary and can make mount/dismount presses expensive.
 
-BearMinimum = BearMinimum or {}
 BearMinimum = BearMinimum or {}
 
 local MountActions = BearMinimum.MountActions

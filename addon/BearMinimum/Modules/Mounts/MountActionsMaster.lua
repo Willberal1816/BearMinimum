@@ -2,7 +2,6 @@
 -- Mount Actions has no individual option; it follows the BearMinimum master only.
 
 BearMinimum = BearMinimum or {}
-BearMinimum = BearMinimum or {}
 
 local MountActions = BearMinimum.MountActions
 if not MountActions then return end
