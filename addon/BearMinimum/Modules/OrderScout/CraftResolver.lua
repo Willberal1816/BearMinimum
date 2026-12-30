@@ -1902,12 +1902,12 @@ local function SendWhisperPreviewMessage(preview, lead, contextLabel)
     end
 
     local function SendCharacterChunk(chunk)
-        if not SendChatMessage then
-            BearMinimum.Print(contextLabel .. ": SendChatMessage is not available; no whisper sent.")
+        if C_ChatInfo.InChatMessagingLockdown and C_ChatInfo.InChatMessagingLockdown() then
+            BearMinimum.Print(contextLabel .. ": whisper skipped while chat messaging is locked (PvP/instance).")
             return false
         end
 
-        local ok, err = pcall(SendChatMessage, chunk, "WHISPER", nil, Trim(preview.target))
+        local ok, err = pcall(C_ChatInfo.SendChatMessage, chunk, "WHISPER", nil, Trim(preview.target))
         if not ok then
             BearMinimum.Print(contextLabel .. ": whisper failed - " .. tostring(err or "unknown error"))
             return false
