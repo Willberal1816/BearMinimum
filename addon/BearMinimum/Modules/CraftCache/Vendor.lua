@@ -725,6 +725,10 @@ end
 
 local function Vendor_UpdateDropIndicator(frame)
     if not frame or not frame.dropIndicator then return end
+    if not Vendor_CursorHasDroppableItem() then
+        if frame.dropIndicator:IsShown() then frame.dropIndicator:Hide() end
+        return
+    end
 
     local overDropZone = false
     if MouseIsOver then

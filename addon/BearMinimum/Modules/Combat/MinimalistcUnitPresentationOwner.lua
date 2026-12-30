@@ -549,7 +549,7 @@ local function CreateAuraContainer(body, unit, metrics, kind, processedType, max
     })
 
     local filter = kind == "buff" and "HELPFUL" or "HARMFUL"
-    container:AddAuraGroup("TT058" .. kind, filter, {
+    container:AddAuraGroup("BMAura" .. kind, filter, {
         maxFrameCount = maxFrames,
         candidateFilters = { processedAuraType = processedType },
         initializeFrame = function(button) InitializeAuraButton(button, size) end,
