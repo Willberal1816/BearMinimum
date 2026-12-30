@@ -16,13 +16,7 @@ local snapshotEntries
 local exactEntries = {}
 local shortEntries = {}
 
-local function CleanName(name)
-    name = Trim(name)
-    name = name:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
-    name = name:gsub("^%s*Battle%.net:%s*", ""):gsub("^%s*BNet:%s*", "")
-    name = name:gsub("%s+%-", "-"):gsub("%-%s+", "-")
-    return Trim(name)
-end
+local CleanName = BM_CleanName
 
 local function NormalizeKey(name)
     name = CleanName(name)

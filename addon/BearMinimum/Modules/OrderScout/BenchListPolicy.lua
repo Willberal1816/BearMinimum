@@ -18,13 +18,7 @@ local POLICY_COLORS = {
     fullIgnore = "ffff2020",
 }
 
-local function CleanName(name)
-    name = Trim(name)
-    name = name:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
-    name = name:gsub("^%s*Battle%.net:%s*", ""):gsub("^%s*BNet:%s*", "")
-    name = name:gsub("%s+%-", "-"):gsub("%-%s+", "-")
-    return Trim(name)
-end
+local CleanName = BM_CleanName
 
 local function AddAlias(aliases, value)
     value = CleanName(value)

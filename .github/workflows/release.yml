@@ -1,4 +1,4 @@
-﻿name: Release BearMinimum
+name: Release BearMinimum
 
 on:
   push:

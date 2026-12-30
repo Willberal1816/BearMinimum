@@ -83,13 +83,7 @@ local function CopyChannelSet(src)
     return dst
 end
 
-local function CleanName(name)
-    name = TRIM(name)
-    name = name:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
-    name = name:gsub("^%s*Battle%.net:%s*", ""):gsub("^%s*BNet:%s*", "")
-    name = name:gsub("%s+%-", "-"):gsub("%-%s+", "-")
-    return TRIM(name)
-end
+local CleanName = BM_CleanName
 
 local function NormalizeKey(name)
     name = CleanName(name)
