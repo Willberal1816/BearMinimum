@@ -14,9 +14,7 @@ local MAX_IDLE_RETRIES = 12
 local MAX_SELL_STEPS = 100
 local RETRY_DELAY = 0.25
 
-local function InCombat()
-    return InCombatLockdown and InCombatLockdown() == true
-end
+local InCombat = BM_InCombat
 
 local function MerchantOpen()
     if InCombat() then return false end

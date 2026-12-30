@@ -11,9 +11,7 @@ local MAX_QUEUE_PREVIEW_ROWS = 3
 local ROW_HEIGHT = 13
 local SECTION_GAP = 4
 
-local function SafeShown(frame)
-    return frame and frame.IsShown and frame:IsShown() == true
-end
+local SafeShown = BM_SafeShown
 
 local function FrameHeight(frame, fallback)
     if frame and frame.GetHeight then

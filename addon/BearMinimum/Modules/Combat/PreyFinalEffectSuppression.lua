@@ -10,9 +10,7 @@ local applyEffectHooked = false
 local pending = setmetatable({}, { __mode = "k" })
 local restoreRegions = setmetatable({}, { __mode = "k" })
 
-local function IsSecret(value)
-    return type(issecretvalue) == "function" and issecretvalue(value)
-end
+local IsSecret = BM_IsSecret
 
 local function CoerceQuestID(value)
     if value == nil or IsSecret(value) then return nil end

@@ -116,17 +116,13 @@ if ITEM_CLASS then
     end
 end
 
-local function IsSecret(value)
-    return type(issecretvalue) == "function" and issecretvalue(value)
-end
+local IsSecret = BM_IsSecret
 
 local function MasterEnabled()
     return not BM_IsEnabled or BM_IsEnabled() == true
 end
 
-local function InCombat()
-    return InCombatLockdown and InCombatLockdown() == true
-end
+local InCombat = BM_InCombat
 
 local function DiagnosticEvent(action, fields)
     local diagnostics = BearMinimum and BearMinimum.EnhancedDiagnostics

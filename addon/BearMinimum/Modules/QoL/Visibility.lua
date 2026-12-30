@@ -45,9 +45,7 @@ local function IsActive()
     return BM_IsFeatureEnabled and BM_IsFeatureEnabled(FEATURE_KEY) == true
 end
 
-local function InCombat()
-    return InCombatLockdown and InCombatLockdown() == true
-end
+local InCombat = BM_InCombat
 
 local function FrameIsProtected(frame)
     if not frame or not frame.IsProtected then return false end

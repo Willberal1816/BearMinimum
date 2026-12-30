@@ -12,9 +12,7 @@ BearMinimum.CraftCache.NativeBagRuleCorrections = Corrections
 local WHITE_TEXTURE = "Interface\\Buttons\\WHITE8X8"
 local SELL_R, SELL_G, SELL_B, SELL_A = 0.12, 0.86, 0.22, 1.00
 
-local function InCombat()
-    return InCombatLockdown and InCombatLockdown() == true
-end
+local InCombat = BM_InCombat
 
 local function EnsureSellMarker(button)
     if not button then return nil end

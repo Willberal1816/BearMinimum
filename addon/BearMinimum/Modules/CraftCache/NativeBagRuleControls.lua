@@ -30,13 +30,9 @@ local VALID_ACTIONS = {
     disenchant = true,
 }
 
-local function SafeShown(frame)
-    return frame and frame.IsShown and frame:IsShown() == true
-end
+local SafeShown = BM_SafeShown
 
-local function InCombat()
-    return InCombatLockdown and InCombatLockdown() == true
-end
+local InCombat = BM_InCombat
 
 local function PlayerHasEnchanting(forceRefresh)
     if type(CCACHE_PlayerHasEnchanting) ~= "function" then return false end

@@ -12,9 +12,7 @@ BearMinimum.CraftCache.NativeBagRuleSafety = Safety
 local WHITE_TEXTURE = "Interface\\Buttons\\WHITE8X8"
 local BANK_COLOR = { 0.10, 0.46, 1.00, 1.00 }
 
-local function InCombat()
-    return InCombatLockdown and InCombatLockdown() == true
-end
+local InCombat = BM_InCombat
 
 local function EnsureBankMarker(button)
     if not button then return nil end

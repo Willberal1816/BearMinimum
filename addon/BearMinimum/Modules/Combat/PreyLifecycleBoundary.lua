@@ -11,9 +11,7 @@ BearMinimum = BearMinimum or {}
 
 local pendingToken = 0
 
-local function IsSecret(value)
-    return type(issecretvalue) == "function" and issecretvalue(value)
-end
+local IsSecret = BM_IsSecret
 
 local function CoerceQuestID(value)
     if value == nil or IsSecret(value) then return nil end

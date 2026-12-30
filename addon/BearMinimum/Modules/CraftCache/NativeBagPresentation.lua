@@ -61,9 +61,7 @@ local function GetReagentBagID()
     return 5
 end
 
-local function SafeShown(frame)
-    return frame and frame.IsShown and frame:IsShown() == true
-end
+local SafeShown = BM_SafeShown
 
 local function BuildRuleItem(button, qualityHint, noValueHint)
     if not button or not C_Container or not C_Container.GetContainerItemInfo then return nil end

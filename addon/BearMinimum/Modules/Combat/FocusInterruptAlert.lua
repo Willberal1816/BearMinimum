@@ -77,9 +77,7 @@ local lastReady = false
 
 local SafeCall = BM_SafeCall
 
-local function IsSecret(value)
-    return type(issecretvalue) == "function" and issecretvalue(value) == true
-end
+local IsSecret = BM_IsSecret
 
 local function HasValue(value)
     if IsSecret(value) then return true end

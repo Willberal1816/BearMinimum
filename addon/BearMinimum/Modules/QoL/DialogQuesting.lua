@@ -11,9 +11,7 @@ local FEATURE_KEY = "questGossipAutomation"
 local gossipQuestScanPending = false
 local gossipClicked = {}
 
-local function IsSecret(value)
-    return type(issecretvalue) == "function" and issecretvalue(value)
-end
+local IsSecret = BM_IsSecret
 
 local function AutomationEnabled()
     return BM_IsFeatureEnabled and BM_IsFeatureEnabled(FEATURE_KEY) == true

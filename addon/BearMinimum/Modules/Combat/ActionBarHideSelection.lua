@@ -30,9 +30,7 @@ local mainBarHooksInstalled = false
 
 local SafeCall = BM_SafeCall
 
-local function InCombat()
-    return InCombatLockdown and InCombatLockdown() == true
-end
+local InCombat = BM_InCombat
 
 local function SpecialActionSuspended()
     local boundary = Runtime.TT082SpecialActionBoundary

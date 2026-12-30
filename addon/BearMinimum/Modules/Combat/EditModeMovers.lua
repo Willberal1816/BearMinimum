@@ -17,9 +17,7 @@ local resurrectionMover
 local editModeWatcher
 local editModeHooksInstalled = false
 
-local function InCombat()
-    return InCombatLockdown and InCombatLockdown() == true
-end
+local InCombat = BM_InCombat
 
 local function MasterEnabled()
     return not BM_IsEnabled or BM_IsEnabled() == true

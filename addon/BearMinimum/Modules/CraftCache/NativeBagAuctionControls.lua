@@ -40,9 +40,7 @@ local model = {
     buySignature = "",
 }
 
-local function SafeShown(frame)
-    return frame and frame.IsShown and frame:IsShown() == true
-end
+local SafeShown = BM_SafeShown
 
 local function AuctionHouseVisible()
     if type(CCACHE_IsAuctionHouseInteractionActive) == "function" then

@@ -25,9 +25,7 @@ local lastSellInvocationAccepted = false
 local lastPanel
 local lastState = {}
 
-local function SafeShown(frame)
-    return frame and frame.IsShown and frame:IsShown() == true
-end
+local SafeShown = BM_SafeShown
 
 local function SetButtonEnabled(button, enabled)
     if not button then return end

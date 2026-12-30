@@ -66,9 +66,7 @@ local function IsOn()
     return not BM_IsFeatureEnabled or BM_IsFeatureEnabled(FEATURE_KEY) == true
 end
 
-local function InCombat()
-    return InCombatLockdown and InCombatLockdown() == true
-end
+local InCombat = BM_InCombat
 
 local function IsEditModeOpen()
     local manager = _G.EditModeManagerFrame

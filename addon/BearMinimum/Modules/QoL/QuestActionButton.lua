@@ -39,9 +39,7 @@ if self:IsShown() then
 end
 ]]
 
-local function IsSecret(value)
-    return type(issecretvalue) == "function" and issecretvalue(value)
-end
+local IsSecret = BM_IsSecret
 
 local function CurrentMapID()
     if C_Map and C_Map.GetBestMapForUnit then

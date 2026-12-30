@@ -17,13 +17,9 @@ local auctionAttachWrapped = false
 local refreshPending = false
 local combatRefreshPending = false
 
-local function SafeShown(frame)
-    return frame and frame.IsShown and frame:IsShown() == true
-end
+local SafeShown = BM_SafeShown
 
-local function InCombat()
-    return InCombatLockdown and InCombatLockdown() == true
-end
+local InCombat = BM_InCombat
 
 local function BankOpen()
     if type(CCACHE_IsBankOpen) ~= "function" then return false end

@@ -34,9 +34,7 @@ if bar then bar:SetAlpha(0) end
 
 local SafeCall = BM_SafeCall
 
-local function InCombat()
-    return InCombatLockdown and InCombatLockdown() == true
-end
+local InCombat = BM_InCombat
 
 local function GetVisibilityDB()
     local root = BM_DB and BM_DB()

@@ -12,9 +12,7 @@ local NORMAL_TOP_OFFSET = 2
 local ELITE_TOP_CLEARANCE = 22 -- 18px elite marker + 2px base offset + 2px gap.
 local refreshQueued = false
 
-local function IsSecret(value)
-    return type(issecretvalue) == "function" and issecretvalue(value)
-end
+local IsSecret = BM_IsSecret
 
 local function IsNameplateUnit(unit)
     return type(unit) == "string" and not IsSecret(unit) and unit:match("^nameplate%d+$") ~= nil

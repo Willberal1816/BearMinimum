@@ -12,9 +12,7 @@ local panelAttached
 local refreshPending = false
 local combatRefreshPending = false
 
-local function SafeShown(frame)
-    return frame and frame.IsShown and frame:IsShown() == true
-end
+local SafeShown = BM_SafeShown
 
 local function Scan()
     if type(CCACHE_ScanBags) ~= "function" then return { items = {} } end

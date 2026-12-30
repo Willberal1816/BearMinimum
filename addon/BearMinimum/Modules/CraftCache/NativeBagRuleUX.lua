@@ -34,13 +34,9 @@ local ACTION_LABELS = {
     disenchant = "Mark for Disenchant",
 }
 
-local function SafeShown(frame)
-    return frame and frame.IsShown and frame:IsShown() == true
-end
+local SafeShown = BM_SafeShown
 
-local function InCombat()
-    return InCombatLockdown and InCombatLockdown() == true
-end
+local InCombat = BM_InCombat
 
 local function CombinedBag()
     return _G and _G.ContainerFrameCombinedBags or nil

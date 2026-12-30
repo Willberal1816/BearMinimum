@@ -104,3 +104,14 @@ function BM_StripItemTextWithQuality(text)
     text = text:gsub("%s*[◇◆♦◊⟡✦✧❖]+%s*$", "")
     return BM_Trim(text)
 end
+function BM_InCombat()
+    return InCombatLockdown() == true
+end
+
+function BM_IsSecret(value)
+    return type(issecretvalue) == "function" and issecretvalue(value) == true
+end
+
+function BM_SafeShown(frame)
+    return frame ~= nil and type(frame.IsShown) == "function" and frame:IsShown() == true
+end

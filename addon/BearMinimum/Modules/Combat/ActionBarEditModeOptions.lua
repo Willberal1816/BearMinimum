@@ -30,9 +30,7 @@ local borderState = setmetatable({}, { __mode = "k" })
 local iconState = setmetatable({}, { __mode = "k" })
 local detachedMasks = setmetatable({}, { __mode = "k" })
 
-local function InCombat()
-    return InCombatLockdown and InCombatLockdown() or false
-end
+local InCombat = BM_InCombat
 
 local function MasterEnabled()
     return not BM_IsEnabled or BM_IsEnabled() == true

@@ -13,9 +13,7 @@ local WIDTH, HEIGHT, ROW_HEIGHT = 456, 424, 26
 -- X positions inside the scroll child's content area, matching header buttons.
 local SPEC_COLUMN_X = {152, 220, 288, 356}
 
-local function InCombat()
-    return InCombatLockdown and InCombatLockdown() == true
-end
+local InCombat = BM_InCombat
 
 local function Ordinary(value)
     return not issecretvalue or not issecretvalue(value)

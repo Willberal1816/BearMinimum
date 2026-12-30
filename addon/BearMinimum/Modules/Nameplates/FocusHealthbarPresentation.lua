@@ -32,9 +32,7 @@ local LEGACY_STYLE_MAP = {
 local originalApply = Engine.functions.ApplyNameplateFocusHealthbarTexture
 local overlays = setmetatable({}, { __mode = "k" })
 
-local function IsSecret(value)
-    return type(issecretvalue) == "function" and issecretvalue(value)
-end
+local IsSecret = BM_IsSecret
 
 local function IsNameplateUnit(unit)
     return type(unit) == "string" and not IsSecret(unit) and unit:match("^nameplate%d+$") ~= nil

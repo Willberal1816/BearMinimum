@@ -12,9 +12,7 @@ local hookedShell
 local hookedAddressBook
 local hookedMailFrame
 
-local function SafeShown(frame)
-    return frame and frame.IsShown and frame:IsShown() == true
-end
+local SafeShown = BM_SafeShown
 
 local function CaptureWindowState(shell)
     if not shell or shell.BearMinimumAltMailboxShift267 then return end

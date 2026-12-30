@@ -44,9 +44,7 @@ local function IsRaidSystem(systemFrame)
     return systemFrame.system == editModeSystem.UnitFrame and systemFrame.systemIndex == unitIndices.Raid
 end
 
-local function InCombat()
-    return InCombatLockdown and InCombatLockdown() or false
-end
+local InCombat = BM_InCombat
 
 local function CaptureNativePoints(frame)
     if not frame or InCombat() then return false end

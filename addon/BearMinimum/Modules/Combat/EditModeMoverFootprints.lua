@@ -6,9 +6,7 @@ local hooksInstalled = false
 local merchantFootprintPending = false
 local eventFrame = CreateFrame("Frame")
 
-local function InCombat()
-    return InCombatLockdown and InCombatLockdown() == true
-end
+local InCombat = BM_InCombat
 
 local function PositiveDimension(value, fallback)
     value = tonumber(value)

@@ -17,9 +17,7 @@ local READINESS_RETRY_SECONDS = 0.75
 local panelAttached
 local combatRefreshPending = false
 
-local function SafeShown(frame)
-    return frame and frame.IsShown and frame:IsShown() == true
-end
+local SafeShown = BM_SafeShown
 
 local function PlayerHasEnchanting(forceRefresh)
     if type(CCACHE_PlayerHasEnchanting) ~= "function" then return false end

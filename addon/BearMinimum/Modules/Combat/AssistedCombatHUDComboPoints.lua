@@ -34,9 +34,7 @@ local lastCount
 local lastMaximum
 local lastResourceKey
 
-local function IsSecret(value)
-    return type(issecretvalue) == "function" and issecretvalue(value) or false
-end
+local IsSecret = BM_IsSecret
 
 local function PlainNumber(value)
     if IsSecret(value) then return nil end
