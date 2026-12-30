@@ -101,6 +101,9 @@ local function SuppressAlpha(object)
     if not object or type(object.SetAlpha) ~= "function" then return object == nil end
     if not CaptureAlpha(object) then return false end
     if object == _G.TargetFrame or object == _G.FocusFrame or object == _G.TargetFrameToT or object == _G.FocusFrameToT then
+        if (object == _G.TargetFrameToT or object == _G.FocusFrameToT) and type(object.SetIgnoreParentAlpha) == "function" then
+            object:SetIgnoreParentAlpha(true)
+        end
         object:SetAlpha(0.01)
         EnsurePingable(object)
     else
