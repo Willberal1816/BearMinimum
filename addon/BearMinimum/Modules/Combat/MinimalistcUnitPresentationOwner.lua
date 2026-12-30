@@ -83,10 +83,29 @@ local function CaptureAlpha(object)
     return true
 end
 
+local function EnsurePingable(frame)
+    if not frame or InCombatLockdown() or not PingableType_UnitFrameMixin then return end
+    if type(frame.SetAttribute) == "function" then
+        pcall(frame.SetAttribute, frame, "ping-receiver", true)
+    end
+    frame.IsPingable = true
+    if type(frame.UpdatePingAttributes) ~= "function" then
+        Mixin(frame, PingableType_UnitFrameMixin)
+    end
+    if type(frame.UpdatePingAttributes) == "function" then
+        pcall(frame.UpdatePingAttributes, frame)
+    end
+end
+
 local function SuppressAlpha(object)
     if not object or type(object.SetAlpha) ~= "function" then return object == nil end
     if not CaptureAlpha(object) then return false end
-    object:SetAlpha(0)
+    if object == _G.TargetFrame or object == _G.FocusFrame or object == _G.TargetFrameToT or object == _G.FocusFrameToT then
+        object:SetAlpha(0.01)
+        EnsurePingable(object)
+    else
+        object:SetAlpha(0)
+    end
     return true
 end
 
