@@ -1,4 +1,3 @@
-BearMinimum = BearMinimum or {}
 
 -- CS-012: When Edit Mode detaches PlayerCastingBarFrame, Blizzard leaves the
 -- active profession cast at the detached screen position. Move that actual

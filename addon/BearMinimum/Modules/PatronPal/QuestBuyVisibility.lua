@@ -3,7 +3,6 @@
 -- This module only keeps the existing button on the Objective Tracker's visual layer.
 
 local CPP = BearMinimum and BearMinimum.PatronPal or {}
-BearMinimum = BearMinimum or {}
 BearMinimum.PatronPal = CPP
 
 local syncQueued = false

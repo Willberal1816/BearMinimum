@@ -2,7 +2,6 @@
 -- Always-on BearMinimum quest/gossip quality-of-life behavior restored from governed provenance.
 -- The main BearMinimum Enabled switch controls this feature. Hold Shift to bypass automation temporarily.
 
-BearMinimum = BearMinimum or {}
 
 local DialogQuesting = BearMinimum.DialogQuesting or {}
 BearMinimum.DialogQuesting = DialogQuesting

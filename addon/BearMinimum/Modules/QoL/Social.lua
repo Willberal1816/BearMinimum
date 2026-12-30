@@ -1,4 +1,3 @@
-BearMinimum = BearMinimum or {}
 
 local Social = {}
 local FEATURE_KEY = "social"

@@ -1,7 +1,6 @@
 -- BearMinimum Dungeon Portal Data
 -- BearMinimum-owned teleport data provider restored from the authorized migration snapshot.
 
-BearMinimum = BearMinimum or {}
 
 local Data = BearMinimum.DungeonPortalData or {}
 BearMinimum.DungeonPortalData = Data

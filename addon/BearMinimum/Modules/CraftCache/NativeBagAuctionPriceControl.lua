@@ -3,7 +3,6 @@
 -- removes the obsolete manual Check Prices surface, and keeps price readiness in
 -- the utility-panel title bar without changing AuctionActions transaction semantics.
 
-BearMinimum = BearMinimum or {}
 BearMinimum.CraftCache = BearMinimum.CraftCache or {}
 
 local PriceControl = BearMinimum.CraftCache.NativeAuctionPriceControl or {}

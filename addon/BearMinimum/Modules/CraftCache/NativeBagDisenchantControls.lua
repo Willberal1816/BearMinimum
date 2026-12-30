@@ -2,7 +2,6 @@
 -- Reuses the established CraftCache Disenchant queue and secure click behavior.
 -- No bag scanning occurs while the utility panel is closed.
 
-BearMinimum = BearMinimum or {}
 BearMinimum.CraftCache = BearMinimum.CraftCache or {}
 
 local Controls = BearMinimum.CraftCache.NativeDisenchantControls or {}

@@ -2,7 +2,6 @@
 -- Presentation only: no slot ownership, provisioning, secure host, clicks, or
 -- binding and action-bar visibility changes. Alpha writes occur outside combat.
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 local Presentation = Runtime.TT085SBAButtonPresentation or {}

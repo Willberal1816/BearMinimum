@@ -1,7 +1,6 @@
 -- BearMinimum BenchList.
 -- Global social boundaries that stop short of Blizzard ignore unless requested.
 
-BearMinimum = BearMinimum or {}
 BearMinimum.BenchList = BearMinimum.BenchList or {}
 
 local BenchList = BearMinimum.BenchList

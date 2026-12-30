@@ -1,6 +1,5 @@
 -- BearMinimum: own the visible utility-shell title in the native header container.
 
-BearMinimum = BearMinimum or {}
 BearMinimum.CraftCache = BearMinimum.CraftCache or {}
 
 local installed = false

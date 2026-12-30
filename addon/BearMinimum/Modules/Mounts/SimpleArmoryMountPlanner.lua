@@ -2,7 +2,6 @@
 -- Historical MRP was consulted for the published TEXT FORMAT only. No MRP code
 -- or licensed assets are embedded here. No Blizzard frame or map is hooked.
 
-BearMinimum = BearMinimum or {}
 local Planner = BearMinimum.SimpleArmoryMountPlanner or {}
 BearMinimum.SimpleArmoryMountPlanner = Planner
 

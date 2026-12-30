@@ -1,5 +1,4 @@
 local CPP = BearMinimum and BearMinimum.PatronPal or {}
-BearMinimum = BearMinimum or {}
 BearMinimum.PatronPal = CPP
 
 -- CS-112: QuestBuyAuctionResolver must use Blizzard Browse once to discover an

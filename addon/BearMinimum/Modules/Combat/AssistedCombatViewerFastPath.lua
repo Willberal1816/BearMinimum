@@ -8,7 +8,6 @@
 -- existing 10 Hz combat poll as redundant event/fallback coverage. Unchanged samples
 -- are gated before the renderer runs.
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 local FastPath = Runtime.AssistedCombatViewerFastPath or {}

@@ -1,5 +1,4 @@
 local CPP = BearMinimum and BearMinimum.PatronPal or {}
-BearMinimum = BearMinimum or {}
 BearMinimum.PatronPal = CPP
 
 -- CS-159 12.1.0.2.26 corrected stationary two-click crafting-order queue.

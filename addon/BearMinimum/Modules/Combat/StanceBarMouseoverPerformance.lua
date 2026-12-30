@@ -3,7 +3,6 @@
 -- while hover alpha changes on Blizzard's protected stance controls execute only
 -- through Blizzard's SecureHandlerWrapScript contract configured out of combat.
 
-BearMinimum = BearMinimum or {}
 
 local Engine = BearMinimum.StanceBarMouseoverPerformance or {}
 BearMinimum.StanceBarMouseoverPerformance = Engine

@@ -7,7 +7,6 @@
 -- changes one bounded trailing recheck so a late aura materialization cannot leave a
 -- stale priority recommendation behind.
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 local Responsive = Runtime.AssistedCombatViewerResponsiveRefresh or {}

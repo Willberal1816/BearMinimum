@@ -1,7 +1,6 @@
 -- BearMinimum: BearMinimum Tooltip Enhancements
 -- Always-on player tooltip enhancements for BearMinimum General.
 
-BearMinimum = BearMinimum or {}
 
 local TooltipEnhancements = BearMinimum.TooltipEnhancements or {}
 BearMinimum.TooltipEnhancements = TooltipEnhancements

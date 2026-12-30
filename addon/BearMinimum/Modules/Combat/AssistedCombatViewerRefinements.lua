@@ -3,7 +3,6 @@
 -- BearMinimum-owned viewer as a Blizzard Edit Mode system, and enlarges the
 -- display-only hotkey text. No casting or protected-action behavior is added.
 
-BearMinimum = BearMinimum or {}
 
 local Engine = BearMinimum.AssistedCombatViewer
 if type(Engine) ~= "table" then return end

@@ -2,7 +2,6 @@
 -- These presentation rules follow only the BearMinimum load state and
 -- operate on Blizzard root frames rather than protected child buttons.
 
-BearMinimum = BearMinimum or {}
 
 local Visibility = BearMinimum.Visibility or {}
 BearMinimum.Visibility = Visibility

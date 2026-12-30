@@ -3,7 +3,6 @@
 -- and cast presentation readiness are independent: a temporarily unavailable
 -- surface defers only itself and must never roll back another working surface.
 
-BearMinimum = BearMinimum or {}
 
 local FEATURE_KEY = "minimalistc"
 local desired = false

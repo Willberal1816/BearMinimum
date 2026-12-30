@@ -3,7 +3,6 @@
 -- Portal compendium data is intentionally external so this file can load safely
 -- even before the teleport data/import layer has been added.
 
-BearMinimum = BearMinimum or {}
 
 local WorldMapDungeonPortals = BearMinimum.WorldMapDungeonPortals or {}
 BearMinimum.WorldMapDungeonPortals = WorldMapDungeonPortals

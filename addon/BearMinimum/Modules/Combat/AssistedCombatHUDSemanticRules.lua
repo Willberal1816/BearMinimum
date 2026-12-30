@@ -2,7 +2,6 @@
 -- Explicit resource tracking owns membership; this module only supplies semantic
 -- lanes/groups and keeps the current Utility row grouped for rapid scanning.
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 local Data = Runtime.AssistedCombatHUDData

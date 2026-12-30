@@ -4,7 +4,6 @@
 -- registered for exactly one hardware phase, matching the user's action-button
 -- key-down preference. It performs no background polling, timers, or events.
 
-BearMinimum = BearMinimum or {}
 BearMinimum.CraftCache = BearMinimum.CraftCache or {}
 
 local wrappedPanels = setmetatable({}, { __mode = "k" })

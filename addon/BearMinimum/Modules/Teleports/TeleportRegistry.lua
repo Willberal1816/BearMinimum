@@ -2,7 +2,6 @@
 -- Static, read-only source data for teleport/hearthstone utility items.
 -- Keep UI/provider code in feature modules; this file should only expose shared data and lookups.
 
-BearMinimum = BearMinimum or {}
 BearMinimum.Teleports = BearMinimum.Teleports or {}
 
 local Teleports = BearMinimum.Teleports

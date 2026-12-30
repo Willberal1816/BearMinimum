@@ -7,7 +7,6 @@
 -- only the obsolete replacement-window architecture that could construct the
 -- historical BearMinimumOrderScoutLeadsWindow or claim the B key.
 
-BearMinimum = BearMinimum or {}
 BearMinimum.CraftCache = BearMinimum.CraftCache or {}
 
 local function NativeBagsShown()

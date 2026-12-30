@@ -1,7 +1,6 @@
 -- BearMinimum: curated player-facing Core Features presentation.
 -- Current owners register their final product state directly; this file only curates labels.
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 

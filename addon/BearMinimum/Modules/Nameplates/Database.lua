@@ -2,7 +2,6 @@ BearMinimumDB.tools = BearMinimumDB.tools or {}
 -- BearMinimum feature storage: kept as BearMinimumDB.tools.Nameplates for saved-variable compatibility.
 BearMinimumDB.tools.Nameplates = BearMinimumDB.tools.Nameplates or {}
 
-BearMinimum = BearMinimum or {}
 BearMinimum = BearMinimum or BearMinimum
 BearMinimum.Nameplates = BearMinimum.Nameplates or {}
 local Nameplates = BearMinimum.Nameplates

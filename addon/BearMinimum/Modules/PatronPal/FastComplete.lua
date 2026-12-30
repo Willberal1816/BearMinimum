@@ -1,5 +1,4 @@
 local CPP = BearMinimum and BearMinimum.PatronPal or {}
-BearMinimum = BearMinimum or {}
 BearMinimum.PatronPal = CPP
 
 -- CS-157 verified Patron fast-claim plus bounded Fast Create and auto-Fulfill experiment.

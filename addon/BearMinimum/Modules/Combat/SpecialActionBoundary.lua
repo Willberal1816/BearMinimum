@@ -9,7 +9,6 @@
 -- hidden-bar reapplication, parks the shadow SBA driver without protected mutation,
 -- and hides the BearMinimum Assisted Combat HUD. Normal behavior resumes afterward.
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 local Boundary = Runtime.TT082SpecialActionBoundary or {}

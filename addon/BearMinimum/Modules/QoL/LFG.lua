@@ -1,4 +1,3 @@
-BearMinimum = BearMinimum or {}
 
 local LFG = {}
 local FEATURE_KEY = "lfg"

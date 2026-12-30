@@ -9,7 +9,6 @@
 -- source. This renderer owns BearMinimum HUD resource buttons and geometry; Blizzard
 -- Action Buttons and Cooldown Viewer frames remain read-only.
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 local Native = Runtime.AssistedCombatHUDNativeControl or {}

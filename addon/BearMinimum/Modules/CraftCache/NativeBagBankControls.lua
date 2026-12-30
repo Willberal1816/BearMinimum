@@ -3,7 +3,6 @@
 -- bag, bank, money-frame, and normal item interactions. Native gold frames are observed
 -- only through post-hooks; no Blizzard OnClick handler is replaced.
 
-BearMinimum = BearMinimum or {}
 BearMinimum.CraftCache = BearMinimum.CraftCache or {}
 
 local Controls = BearMinimum.CraftCache.NativeBankControls or {}

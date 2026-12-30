@@ -1,6 +1,5 @@
 -- automatic route owner. The accepted manual import remains separate.
 -- Game observations are read-only except explicit/owned user waypoint and mode preference.
-BearMinimum = BearMinimum or {}
 local Data = BearMinimum.AutomaticMountPlannerData
 if not Data then return end
 local Auto = {}

@@ -4,7 +4,6 @@
 -- newly active specialization's already-selected saved loadout after Blizzard confirms the spec change.
 -- Manual gear changes after each one-shot context transition remain user-owned.
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 local Correction = Runtime.TT080RuntimeCorrections or {}

@@ -1,4 +1,3 @@
-BearMinimum = BearMinimum or {}
 
 local function DiagnosticEvent(domain, action, fields)
     local diagnostics = BearMinimum and BearMinimum.EnhancedDiagnostics

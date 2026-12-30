@@ -3,7 +3,6 @@
 -- adds a submenu to that same row; selecting a default records the mapping and does not
 -- equip gear immediately.
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 local Profiles = Runtime.TalentLoadoutProfiles

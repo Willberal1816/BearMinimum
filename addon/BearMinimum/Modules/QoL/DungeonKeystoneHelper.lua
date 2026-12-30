@@ -2,7 +2,6 @@
 -- Restored from the governed BearMinimum 1.8.468 migration source with standalone ownership.
 -- The original private-source corePull/coreRing artwork is provenance-only here; the pull control uses Blizzard's native button template.
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 local Helper = Runtime.DungeonKeystoneHelper or {}

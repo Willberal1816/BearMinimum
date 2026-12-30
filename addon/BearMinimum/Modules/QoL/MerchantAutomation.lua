@@ -2,7 +2,6 @@
 -- Ordinary openable containers are automatic; protected item uses remain
 -- behind a secure hardware-click action button.
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 local MerchantAutomation = Runtime.MerchantAutomation or {}

@@ -2,7 +2,6 @@
 -- The Nameplates engine owns marker creation and visibility. This narrow layer only
 -- separates the fixed TOP quest icon from the fixed TOP elite icon when both apply.
 
-BearMinimum = BearMinimum or {}
 BearMinimum.Nameplates = BearMinimum.Nameplates or {}
 
 local Nameplates = BearMinimum.Nameplates

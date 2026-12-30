@@ -2,7 +2,6 @@
 -- ChallengesFrame, Mythic+ history, score tables, or secure widget ownership.
 -- Historical attribution is conservative: native season best carries member
 -- specID, whereas generic run history does NOT carry specialization.
-BearMinimum = BearMinimum or {}
 local Records = {}
 BearMinimum.MythicPlusSpecRecords = Records
 

@@ -1,5 +1,4 @@
 local CPP = BearMinimum and BearMinimum.PatronPal or {}
-BearMinimum = BearMinimum or {}
 BearMinimum.PatronPal = CPP
 
 -- CS-157 12.1.0.2.21 final Fast Craft visual-state owner.

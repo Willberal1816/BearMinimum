@@ -5,7 +5,6 @@
 -- Blizzard current known/visible/passive truth still decides whether a spell is eligible.
 -- This file only supplies semantic placement; it does not cast or drive protected actions.
 
-BearMinimum = BearMinimum or {}
 
 local Data = BearMinimum.AssistedCombatHUDData
 if type(Data) ~= "table" then return end

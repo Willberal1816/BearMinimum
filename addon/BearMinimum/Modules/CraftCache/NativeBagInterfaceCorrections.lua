@@ -5,7 +5,6 @@
 -- delete queue in vendor or Auction House context. Blizzard continues to own normal
 -- bag-item left/right-click behavior.
 
-BearMinimum = BearMinimum or {}
 BearMinimum.CraftCache = BearMinimum.CraftCache or {}
 
 local Corrections = BearMinimum.CraftCache.NativeBagInterfaceCorrections or {}

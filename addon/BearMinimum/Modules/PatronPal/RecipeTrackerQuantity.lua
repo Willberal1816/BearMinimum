@@ -1,6 +1,5 @@
 -- PatronPal tracked-recipe quantity, exact reagent display, and profession craft lifecycle.
 local CPP = BearMinimum and BearMinimum.PatronPal or {}
-BearMinimum = BearMinimum or {}
 BearMinimum.PatronPal = CPP
 
 local PROFESSION_SOURCE = "professionRecipe"

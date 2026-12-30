@@ -4,7 +4,6 @@
 -- on form/spec. Ryan's HUD classification treats it as Offensive regardless of those
 -- mixed effects, so keep it as a hardcoded exception rather than inference logic.
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 local Data = Runtime.AssistedCombatHUDData

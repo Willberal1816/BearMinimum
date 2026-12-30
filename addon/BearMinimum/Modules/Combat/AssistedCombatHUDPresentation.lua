@@ -2,7 +2,6 @@
 -- Resource membership remains configured through Manage Resources. Action Bar hiding is delegated
 -- to the dedicated alpha-only hide-selection owner; conditional reveal behavior is retired.
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 local Presentation = Runtime.AssistedCombatHUDPresentation or {}

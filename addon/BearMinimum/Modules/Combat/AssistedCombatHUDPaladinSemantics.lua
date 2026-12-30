@@ -5,7 +5,6 @@
 -- Sacred Weapon (offensive) and Holy Bulwark (defensive); only the current form is
 -- classified at a time so the HUD follows the live button instead of one base lane.
 
-BearMinimum = BearMinimum or {}
 
 local BLESSING_OF_SACRIFICE = 6940
 local SACRED_WEAPON = 432472

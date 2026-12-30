@@ -5,7 +5,6 @@
 -- Cooldown Viewer known/visible data and talent/override state. It is not a
 -- rotation engine and creates no dependency on another addon.
 
-BearMinimum = BearMinimum or {}
 
 local Data = BearMinimum.AssistedCombatHUDData or {}
 BearMinimum.AssistedCombatHUDData = Data

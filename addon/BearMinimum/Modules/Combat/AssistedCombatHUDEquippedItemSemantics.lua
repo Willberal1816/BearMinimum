@@ -7,7 +7,6 @@
 -- not combat cooldowns: they appear only while ready and disappear once activated.
 -- Curated item semantics remain authoritative when present.
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 local Data = Runtime.AssistedCombatHUDItemData

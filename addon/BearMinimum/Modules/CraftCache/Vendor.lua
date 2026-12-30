@@ -1,7 +1,6 @@
 -- BearMinimum: CraftCache vendor executor
 -- Owns the verified CraftCache vendor repair and auto-sell behavior.
 
-BearMinimum = BearMinimum or {}
 BearMinimum.CraftCache = BearMinimum.CraftCache or {}
 
 local Vendor = BearMinimum.CraftCache.Vendor or {}

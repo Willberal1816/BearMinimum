@@ -1,4 +1,3 @@
-BearMinimum = BearMinimum or {}
 BearMinimum.CraftDatabase = BearMinimum.CraftDatabase or {}
 
 -- Durable CraftDatabase runtime policy.

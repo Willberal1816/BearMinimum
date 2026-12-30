@@ -1,7 +1,6 @@
 -- BearMinimum: compact scroll-aware layout for native bag utility controls (CS-132).
 -- Visual placement only: no scans, timers, pricing starts, or Blizzard layout hooks.
 
-BearMinimum = BearMinimum or {}
 BearMinimum.CraftCache = BearMinimum.CraftCache or {}
 
 local Layout = BearMinimum.CraftCache.NativeBagAuctionLayout or {}

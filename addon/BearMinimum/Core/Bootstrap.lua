@@ -1,6 +1,5 @@
 -- BearMinimum unified runtime bootstrap.
 
-BearMinimum = BearMinimum or {}
 BearMinimum.modules = BearMinimum.modules or {}
 BearMinimum.features = BearMinimum.features or {}
 BearMinimum.Features = BearMinimum.Features or {}

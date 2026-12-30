@@ -1,5 +1,4 @@
 local CPP = BearMinimum and BearMinimum.PatronPal or {}
-BearMinimum = BearMinimum or {}
 BearMinimum.PatronPal = CPP
 
 -- CS-139: Blizzard's Recraft Equipment flow opens the customer-order form

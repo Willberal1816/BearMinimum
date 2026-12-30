@@ -5,7 +5,6 @@
 -- never the presentation group. The active scan is also reconciled when a later
 -- restored Buy/Sell transaction queue is missing from an already-running scan.
 
-BearMinimum = BearMinimum or {}
 BearMinimum.CraftCache = BearMinimum.CraftCache or {}
 
 local Policy = BearMinimum.CraftCache.AuctionPriceFirstPolicy or {}

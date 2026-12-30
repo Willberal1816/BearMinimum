@@ -5,7 +5,6 @@
 -- the presentation owner is inert without a live Prey hunt, inside
 -- any instance, or during vehicle/override/possess ownership transitions.
 
-BearMinimum = BearMinimum or {}
 
 local FEATURE_KEY = "preyObjectiveTracker"
 local TRACKER_PROGRESS_KEY = "BearMinimumPreyHuntStage"

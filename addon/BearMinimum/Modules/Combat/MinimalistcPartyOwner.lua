@@ -5,7 +5,6 @@
 -- player-identity ordering while removing the one-frame native-layout flash
 -- during Blizzard party rebuilds (notably dungeon exit).
 
-BearMinimum = BearMinimum or {}
 
 local Owner = {}
 local active = false

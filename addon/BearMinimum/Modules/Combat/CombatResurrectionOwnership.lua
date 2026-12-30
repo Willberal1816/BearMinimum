@@ -3,7 +3,6 @@
 -- battle resurrection, the HUD owns that presentation and the legacy tracker/mover
 -- must remain hidden. No SavedVariables are changed and no polling is introduced.
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 local Ownership = Runtime.CombatResurrectionOwnership or {}

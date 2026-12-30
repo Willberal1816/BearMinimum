@@ -3,7 +3,6 @@
 -- Only decorative texture regions are changed; ActionButton anchors, bar grid/layout settings, positions, rows,
 -- orientation, icon count, and Blizzard's native padding values remain untouched.
 
-BearMinimum = BearMinimum or {}
 
 local Engine = BearMinimum.ActionBarEditModeOptions or {}
 BearMinimum.ActionBarEditModeOptions = Engine

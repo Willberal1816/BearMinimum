@@ -3,7 +3,6 @@
 -- delete-workflow items. CS-148 routes marker presentation through the single
 -- NativeBagPresentation visible-item traversal/data builder.
 
-BearMinimum = BearMinimum or {}
 BearMinimum.CraftCache = BearMinimum.CraftCache or {}
 
 local Corrections = BearMinimum.CraftCache.NativeBagRuleCorrections or {}

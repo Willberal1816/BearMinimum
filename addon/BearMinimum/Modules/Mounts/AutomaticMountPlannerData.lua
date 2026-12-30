@@ -1,6 +1,5 @@
 -- static factual acquisition identities from saved Mount Route Planner research.
 -- No external addon code; unresolved paths retain their evidence ref and cannot become ready.
-BearMinimum = BearMinimum or {}
 local Data = {schema=1, catalogCount=1658, pathCount=1398}
 BearMinimum.AutomaticMountPlannerData = Data
 Data.catalog = {

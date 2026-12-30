@@ -1,4 +1,3 @@
-BearMinimum = BearMinimum or {}
 BearMinimum.CraftCache = BearMinimum.CraftCache or {}
 
 local UNDERCUT_REPOST_TTL_SECONDS = 7 * 24 * 60 * 60

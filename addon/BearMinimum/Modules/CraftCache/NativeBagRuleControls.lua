@@ -1,7 +1,6 @@
 -- BearMinimum: persistent manual item-rule tools for Blizzard-native bags (CS-132).
 -- NativeBagRuleControls is the single owner of the active manual rule mode.
 
-BearMinimum = BearMinimum or {}
 BearMinimum.CraftCache = BearMinimum.CraftCache or {}
 
 local Controls = BearMinimum.CraftCache.NativeRuleControls or {}

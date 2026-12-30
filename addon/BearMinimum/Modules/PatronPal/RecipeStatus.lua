@@ -1,6 +1,5 @@
 -- PatronPal recipe learned-state and Blizzard recipe tracking helpers.
 local CPP = BearMinimum and BearMinimum.PatronPal or {}
-BearMinimum = BearMinimum or {}
 BearMinimum.PatronPal = CPP
 
 local TRACKING_SCHEMA_VERSION = 1

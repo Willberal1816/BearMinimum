@@ -6,7 +6,6 @@
 -- During restricted combat, retain cached selfAura classification and the already-bound managed
 -- AuraContainer; defer metadata/filter mutation until PLAYER_REGEN_ENABLED. Proc truth remains exact.
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 local AbilityState = Runtime.AssistedCombatHUDAbilityState or {}

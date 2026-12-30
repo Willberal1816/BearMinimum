@@ -2,7 +2,6 @@
 -- Visible with bags alone, including safely eligible quest items. Vendor/AH routes
 -- remain separate and every deletion requires a deliberate user click.
 
-BearMinimum = BearMinimum or {}
 BearMinimum.CraftCache = BearMinimum.CraftCache or {}
 
 local Controls = BearMinimum.CraftCache.NativeVendorControls or {}

@@ -4,7 +4,6 @@
 -- so the visual gate passes Blizzard's boolean directly into SetAlphaFromBoolean.
 -- Audio is driven only by explicit UNIT_SPELLCAST_INTERRUPTIBLE state.
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 local Alert = Runtime.FocusInterruptAlert or {}

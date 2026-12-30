@@ -3,7 +3,6 @@
 -- on a character that cannot disenchant. Vendor and Auction House utility contexts
 -- remain available, and Enchanters retain the Disenchant utility surface.
 
-BearMinimum = BearMinimum or {}
 BearMinimum.CraftCache = BearMinimum.CraftCache or {}
 
 local Guard = BearMinimum.CraftCache.NativeBagNonEnchanterUtilityGuard or {}

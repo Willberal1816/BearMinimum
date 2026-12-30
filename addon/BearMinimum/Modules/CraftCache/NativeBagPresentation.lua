@@ -4,7 +4,6 @@
 -- CS-148 makes this module the single authoritative visible-item traversal/data
 -- builder for passive bag markers; lightweight decorators consume each built item.
 
-BearMinimum = BearMinimum or {}
 BearMinimum.CraftCache = BearMinimum.CraftCache or {}
 
 local NativeBags = BearMinimum.CraftCache.NativeBags or {}

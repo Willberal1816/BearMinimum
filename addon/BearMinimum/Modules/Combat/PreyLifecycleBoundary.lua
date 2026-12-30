@@ -6,7 +6,6 @@
 -- lifecycle polling is limited to actual Prey quests and is suspended
 -- inside any instance and during vehicle/override/possess transitions.
 
-BearMinimum = BearMinimum or {}
 
 local pendingToken = 0
 

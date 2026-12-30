@@ -3,7 +3,6 @@
 -- remains owned by AssistedCombatHUDNativeControl. This gate suppresses only structural
 -- refresh requests whose complete renderable presentation state has not changed.
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 local Gate = Runtime.AssistedCombatHUDStableRefresh or {}

@@ -2,7 +2,6 @@
 -- Keep the synchronized auction title-bar status readable without changing
 -- auction state, price-scan ownership, or transaction semantics.
 
-BearMinimum = BearMinimum or {}
 BearMinimum.CraftCache = BearMinimum.CraftCache or {}
 
 local layout = BearMinimum.CraftCache.NativeBagAuctionLayout

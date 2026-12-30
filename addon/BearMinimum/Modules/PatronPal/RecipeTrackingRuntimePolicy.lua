@@ -1,4 +1,3 @@
-BearMinimum = BearMinimum or {}
 BearMinimum.PatronPal = BearMinimum.PatronPal or {}
 
 -- Durable recipe-tracking runtime policy.

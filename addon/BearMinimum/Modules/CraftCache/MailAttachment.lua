@@ -1,4 +1,3 @@
-BearMinimum = BearMinimum or {}
 BearMinimum.CraftCache = BearMinimum.CraftCache or {}
 
 local hookedTiles = setmetatable({}, { __mode = "k" })

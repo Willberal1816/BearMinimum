@@ -1,4 +1,3 @@
-BearMinimum = BearMinimum or {}
 BearMinimum.CraftCache = BearMinimum.CraftCache or {}
 
 -- Blizzard permanently owns normal bag, bank, and Auction House presentation.

@@ -1,4 +1,3 @@
-BearMinimum = BearMinimum or {}
 
 local QuestActionButton = {}
 BearMinimum.QuestActionButton = QuestActionButton

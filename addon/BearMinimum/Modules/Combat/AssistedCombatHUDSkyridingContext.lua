@@ -3,7 +3,6 @@
 -- No mount, aura, or canGlide heuristics are used, and this module never rebuilds
 -- the existing cooldown/item/trinket lanes.
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 local Skyriding = Runtime.AssistedCombatHUDSkyriding or {}

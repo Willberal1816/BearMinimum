@@ -2,7 +2,6 @@
 -- Reads Blizzard's recommendation directly and never casts, clicks, or drives protected actions.
 -- The viewer is an always-on Core Feature. Edit Mode provides Blizzard-native presentation and controls.
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 local Engine = Runtime.AssistedCombatViewer or {}

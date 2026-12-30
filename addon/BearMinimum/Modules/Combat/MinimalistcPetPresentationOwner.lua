@@ -8,7 +8,6 @@
 -- No Blizzard pet StatusBar/FontString update method is hooked or mutated and no
 -- CompactUnitFrame lifecycle function is driven.
 
-BearMinimum = BearMinimum or {}
 
 local Owner = {}
 local active = false

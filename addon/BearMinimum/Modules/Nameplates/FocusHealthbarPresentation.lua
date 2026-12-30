@@ -2,7 +2,6 @@
 -- The Blizzard health fill stays a normal solid StatusBar texture; non-Solid choices
 -- are BearMinimum-owned repeating accents clipped to the live fill region.
 
-BearMinimum = BearMinimum or {}
 BearMinimum.Nameplates = BearMinimum.Nameplates or {}
 
 local Nameplates = BearMinimum.Nameplates

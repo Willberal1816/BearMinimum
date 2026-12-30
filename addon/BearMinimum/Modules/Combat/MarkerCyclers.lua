@@ -1,7 +1,6 @@
 -- BearMinimum: BearMinimum Marker Cyclers
 -- Always-on keybindable secure buttons for cycling raid target markers and world markers.
 
-BearMinimum = BearMinimum or {}
 
 local MarkerCyclers = {}
 BearMinimum.MarkerCyclers = MarkerCyclers

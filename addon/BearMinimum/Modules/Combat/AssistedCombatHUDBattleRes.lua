@@ -6,7 +6,6 @@
 -- replaces the tiny count. At zero charges, Blizzard's native cooldown swipe and
 -- countdown numbers remain the timer presentation.
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 local BattleRes = Runtime.AssistedCombatHUDBattleRes or {}

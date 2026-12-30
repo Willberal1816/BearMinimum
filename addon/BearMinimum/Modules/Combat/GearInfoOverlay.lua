@@ -1,5 +1,4 @@
 -- BearMinimum: BearMinimum Gear Info Overlay
-BearMinimum = BearMinimum or {}
 
 local GearInfo = BearMinimum.GearInfoOverlay or {}
 BearMinimum.GearInfoOverlay = GearInfo

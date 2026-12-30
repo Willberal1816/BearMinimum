@@ -5,7 +5,6 @@
 -- MinimalistcUnitPresentationOwner. 2.18 keeps that working 60% scale and moves
 -- only the addon-owned child current-health text down by two pixels.
 
-BearMinimum = BearMinimum or {}
 
 local CHILD_STATUS_FONT_SCALE = 0.60
 local CHILD_STATUS_Y_OFFSET = -2

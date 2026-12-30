@@ -4,7 +4,6 @@
 -- behavior while excluding mounts whose Blizzard usability error explicitly
 -- requires a different player class.
 
-BearMinimum = BearMinimum or {}
 
 local MountActions = BearMinimum.MountActions
 if not MountActions or type(MountActions.GetRandomSkyridingMountSpell) ~= "function" then return end

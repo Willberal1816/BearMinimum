@@ -2,7 +2,6 @@
 -- Reuses the established CraftCache Auction queues/actions while Blizzard owns
 -- the Auction House and every normal bag-item interaction.
 
-BearMinimum = BearMinimum or {}
 BearMinimum.CraftCache = BearMinimum.CraftCache or {}
 
 local Controls = BearMinimum.CraftCache.NativeAuctionControls or {}

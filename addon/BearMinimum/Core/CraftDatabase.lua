@@ -1,4 +1,3 @@
-BearMinimum = BearMinimum or {}
 BearMinimum.CraftDatabase = BearMinimum.CraftDatabase or {}
 BearMinimumDB.craft = BearMinimumDB.craft or {}
 BearMinimumDB.craft.CraftDatabase = BearMinimumDB.craft.CraftDatabase or {}

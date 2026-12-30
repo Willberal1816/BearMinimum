@@ -1,4 +1,3 @@
-BearMinimum = BearMinimum or {}
 BearMinimum.PatronPal = BearMinimum.PatronPal or {}
 
 -- Durable Quest Buy generation cache. Expensive quest-item discovery is reused

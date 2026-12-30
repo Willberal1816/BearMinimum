@@ -2,7 +2,6 @@
 -- Membership stays in AssistedCombatHUDResourceVisibility. This file owns only the
 -- resource-management presentation: visual icon grids, drag reorder, and drop target.
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 local UI = Runtime.TT080ResourceManagerUI or {}

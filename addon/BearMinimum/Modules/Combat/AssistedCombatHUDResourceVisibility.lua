@@ -11,7 +11,6 @@
 -- automatic equipped on-use discovery scans all equipment slots
 -- while manual/custom resource membership and ordering remain specialization-scoped.
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 local Manager = Runtime.AssistedCombatHUDResourceVisibility or {}

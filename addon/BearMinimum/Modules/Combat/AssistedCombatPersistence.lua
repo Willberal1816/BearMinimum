@@ -2,7 +2,6 @@
 -- This layer is rebuilt from verified 1.6.3 and does not change recommendation,
 -- visibility, keybind, styling, or non-casting behavior.
 
-BearMinimum = BearMinimum or {}
 
 local Engine = BearMinimum.AssistedCombatViewer
 if type(Engine) ~= "table" then return end

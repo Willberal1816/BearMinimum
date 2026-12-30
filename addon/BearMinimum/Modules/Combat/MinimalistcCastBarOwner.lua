@@ -19,7 +19,6 @@
 -- No start/end-time arithmetic, cast-ID comparison, or native CastingBarFrame
 -- state/geometry is consumed.
 
-BearMinimum = BearMinimum or {}
 
 local Owner = {}
 local active = false

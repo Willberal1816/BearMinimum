@@ -2,7 +2,6 @@
 -- Gear moves only after the requested saved loadout is selected and Blizzard's active talents match it.
 -- EQUIPMENT_SWAP_FINISHED is authoritative completion. After one completion, manual gear is user-owned.
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 local Profiles = Runtime.TalentLoadoutProfiles or {}

@@ -3,7 +3,6 @@
 -- not replace or invoke Blizzard item-button click handlers from addon code. BANK marker
 -- presentation consumes NativeBagPresentation's single authoritative visible-item pass.
 
-BearMinimum = BearMinimum or {}
 BearMinimum.CraftCache = BearMinimum.CraftCache or {}
 
 local Safety = BearMinimum.CraftCache.NativeBagRuleSafety or {}

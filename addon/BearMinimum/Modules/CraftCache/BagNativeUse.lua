@@ -6,7 +6,6 @@
 -- are prepared during panel show/refresh, never from the hardware-click path.
 -- Send Mail and vendor contexts keep their existing dedicated owners.
 
-BearMinimum = BearMinimum or {}
 BearMinimum.CraftCache = BearMinimum.CraftCache or {}
 
 local hookedTiles = setmetatable({}, { __mode = "k" })

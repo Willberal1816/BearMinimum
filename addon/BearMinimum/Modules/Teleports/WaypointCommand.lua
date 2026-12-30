@@ -1,4 +1,3 @@
-BearMinimum = BearMinimum or {}
 
 local function Trim(value)
     if value == nil then return "" end

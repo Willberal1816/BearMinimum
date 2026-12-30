@@ -2,7 +2,6 @@
 -- The existing CraftCache routing engine remains the sole authority for whether an item may vendor.
 -- This file only drives that existing VEND route at merchant open and makes rule-mode deactivation explicit.
 
-BearMinimum = BearMinimum or {}
 BearMinimum.CraftCache = BearMinimum.CraftCache or {}
 
 local RuleControls = BearMinimum.CraftCache.NativeRuleControls

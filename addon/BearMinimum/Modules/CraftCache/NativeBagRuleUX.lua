@@ -3,7 +3,6 @@
 -- CS-148 routes the passive Disenchant marker through NativeBagPresentation's
 -- authoritative visible-item traversal instead of owning another whole-bag scan.
 
-BearMinimum = BearMinimum or {}
 BearMinimum.CraftCache = BearMinimum.CraftCache or {}
 
 local UX = BearMinimum.CraftCache.NativeBagRuleUX or {}

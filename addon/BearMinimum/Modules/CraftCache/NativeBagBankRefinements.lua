@@ -4,7 +4,6 @@
 -- bank-open utility shell exclusively mirror the established CraftCache money control:
 -- one gold input, one Set Target / Deposit / Withdraw selector, and one Confirm action.
 
-BearMinimum = BearMinimum or {}
 BearMinimum.CraftCache = BearMinimum.CraftCache or {}
 
 local Controls = BearMinimum.CraftCache.NativeBankControls or {}

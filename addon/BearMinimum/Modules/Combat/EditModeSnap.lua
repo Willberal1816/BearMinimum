@@ -3,7 +3,6 @@
 -- system. Blizzard magnetism decides snap targets; BearMinimum-owned red guide textures
 -- make those targets visible during drag without touching protected Blizzard frames.
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 local Snap = Runtime.TT080EditModeSnap or {}

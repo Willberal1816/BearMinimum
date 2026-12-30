@@ -4,7 +4,6 @@
 -- cross-checked against Blizzard Cooldown Viewer equip-slot data and the player's
 -- actual equipped item identity. Unknown or ambiguous items fail closed.
 
-BearMinimum = BearMinimum or {}
 
 local Data = BearMinimum.AssistedCombatHUDItemData or {}
 BearMinimum.AssistedCombatHUDItemData = Data

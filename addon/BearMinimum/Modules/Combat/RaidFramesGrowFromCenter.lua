@@ -2,7 +2,6 @@
 -- Owns only the BearMinimum setting/overlay behavior; Blizzard retains native raid-frame sizing,
 -- group layout, vertical placement, and saved Edit Mode anchor data.
 
-BearMinimum = BearMinimum or {}
 
 local Engine = BearMinimum.RaidFramesGrowFromCenter or {}
 BearMinimum.RaidFramesGrowFromCenter = Engine

@@ -17,7 +17,6 @@
 --
 -- No recurring polling, casting, protected-action driving, or Blizzard state writes.
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 local Priority = Runtime.AssistedCombatHUDGroupBuffPriority or {}

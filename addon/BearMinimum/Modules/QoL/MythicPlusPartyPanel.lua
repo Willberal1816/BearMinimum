@@ -2,7 +2,6 @@
 -- Blizzard owns the center weekly chest, rating, and season-best presentation.
 -- BearMinimum adds only bounded left/right party lists inside WeeklyInfo.Child.
 
-BearMinimum = BearMinimum or {}
 
 local Panel = BearMinimum.MythicPlusPartyPanel or {}
 BearMinimum.MythicPlusPartyPanel = Panel

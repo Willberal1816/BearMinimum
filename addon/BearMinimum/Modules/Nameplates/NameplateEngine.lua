@@ -1,5 +1,4 @@
 -- BearMinimum Nameplates engine.
-BearMinimum = BearMinimum or {}
 BearMinimum.Nameplates = BearMinimum.Nameplates or {}
 local Nameplates = BearMinimum.Nameplates
 

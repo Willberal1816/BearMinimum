@@ -1,7 +1,6 @@
 -- BearMinimum: Edit Mode movers for owned movable UI surfaces.
 -- Keeps runtime widgets unobtrusive while making their placement obvious in Blizzard HUD Edit Mode.
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 local MerchantAutomation = Runtime.MerchantAutomation

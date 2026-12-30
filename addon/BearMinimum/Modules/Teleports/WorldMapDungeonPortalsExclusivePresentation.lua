@@ -4,7 +4,6 @@
 -- Teleports is open; it does not change Blizzard displayMode, tab checked state,
 -- content-frame visibility, lifecycle registries, data providers, or pin systems.
 
-BearMinimum = BearMinimum or {}
 
 local Portals = BearMinimum.WorldMapDungeonPortals
 if not Portals then return end

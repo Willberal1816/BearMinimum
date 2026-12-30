@@ -1,7 +1,6 @@
 -- BearMinimum: BearMinimum Mount Actions
 -- Keybindable random, repair, and auction-house mount helpers.
 
-BearMinimum = BearMinimum or {}
 
 local BearMinimum = BearMinimum
 local MountActions = BearMinimum.MountActions or {}

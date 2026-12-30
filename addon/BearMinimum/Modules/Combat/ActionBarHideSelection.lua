@@ -2,7 +2,6 @@
 -- Never calls SetFrameRef, Execute, Hide, Show, or statehidden mutations on Blizzard
 -- protected action bars or action buttons (prevents MultiBarBottomLeft*:SetShown() taint).
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 local Engine = Runtime.ActionBarHideSelection or {}

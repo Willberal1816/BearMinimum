@@ -1,7 +1,6 @@
 -- BearMinimum: BearMinimum Player Context Menu
 -- Adds safe, always-on character convenience entries to Blizzard's modern player context menu.
 
-BearMinimum = BearMinimum or {}
 
 local PlayerContextMenu = BearMinimum.PlayerContextMenu or {}
 BearMinimum.PlayerContextMenu = PlayerContextMenu

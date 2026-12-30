@@ -1,7 +1,6 @@
 -- BearMinimum: BearMinimum Mythic+ FocusTargetMarker
 -- Secure keybind: current target -> focus + marker.
 
-BearMinimum = BearMinimum or {}
 
 local BearMinimum = BearMinimum
 local FocusMarker = BearMinimum.FocusMarker or {}

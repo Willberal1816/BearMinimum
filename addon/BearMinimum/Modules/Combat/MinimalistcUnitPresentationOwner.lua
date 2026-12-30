@@ -8,7 +8,6 @@
 -- boundaries; addon-owned presentation ignores parent alpha while Blizzard keeps
 -- native visibility/click/menu ownership.
 
-BearMinimum = BearMinimum or {}
 
 local Owner = {}
 local active = false

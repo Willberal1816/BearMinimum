@@ -2,7 +2,6 @@
 -- This is presentation only. It never changes assisted recommendations, action
 -- buttons, Blizzard unit frames, combat state, or cooldown resource membership.
 
-BearMinimum = BearMinimum or {}
 
 local Runtime = BearMinimum
 local Pips = Runtime.AssistedCombatHUDComboPoints or {}

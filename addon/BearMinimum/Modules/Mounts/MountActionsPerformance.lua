@@ -3,7 +3,6 @@
 -- mount. Rebuilding the complete collected-mount catalog on transient usability
 -- events is therefore unnecessary and can make mount/dismount presses expensive.
 
-BearMinimum = BearMinimum or {}
 
 local MountActions = BearMinimum.MountActions
 if not MountActions then return end

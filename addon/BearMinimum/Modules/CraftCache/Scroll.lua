@@ -1,4 +1,3 @@
-BearMinimum = BearMinimum or {}
 BearMinimum.CraftCache = BearMinimum.CraftCache or {}
 BearMinimum.CraftCache.Scroll = BearMinimum.CraftCache.Scroll or {}
 

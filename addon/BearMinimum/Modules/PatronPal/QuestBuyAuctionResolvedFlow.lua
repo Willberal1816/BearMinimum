@@ -1,4 +1,3 @@
-BearMinimum = BearMinimum or {}
 BearMinimum.PatronPal = BearMinimum.PatronPal or {}
 
 local CPP = BearMinimum.PatronPal

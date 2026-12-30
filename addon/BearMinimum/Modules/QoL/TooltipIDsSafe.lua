@@ -3,7 +3,6 @@
 -- again from those callbacks is unnecessary and can extend addon-tainted execution into
 -- Blizzard's protected/secret-value tooltip/widget path.
 
-BearMinimum = BearMinimum or {}
 
 local TooltipIDs = BearMinimum.TooltipIDs or {}
 BearMinimum.TooltipIDs = TooltipIDs
