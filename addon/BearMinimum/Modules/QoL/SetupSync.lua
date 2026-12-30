@@ -19,6 +19,7 @@ local ACCOUNT_BASELINE_CVARS = {
     "showToastWindow",
     "showTutorials",
     "closedInfoFrames",
+    "showTargetOfTarget",
     "chatBubbles",
     "chatBubblesParty",
     "nameplateShowAll",
