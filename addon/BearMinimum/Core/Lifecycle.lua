@@ -115,3 +115,27 @@ end
 function BM_SafeShown(frame)
     return frame ~= nil and type(frame.IsShown) == "function" and frame:IsShown() == true
 end
+function BM_IsEditModeOpen()
+    local manager = _G.EditModeManagerFrame
+    if not manager then return false end
+    if type(manager.IsEditModeActive) == "function" then
+        local ok, active = pcall(manager.IsEditModeActive, manager)
+        if ok and active == true then return true end
+    end
+    if manager.editModeActive == true then return true end
+    return type(manager.IsShown) == "function" and manager:IsShown() == true
+end
+
+function BM_PositiveInteger(value)
+    value = tonumber(value)
+    if value and value > 0 then return math.floor(value) end
+    return nil
+end
+
+function BM_CleanName(name)
+    name = BM_Trim(name)
+    name = name:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+    name = name:gsub("^%s*Battle%.net:%s*", ""):gsub("^%s*BNet:%s*", "")
+    name = name:gsub("%s+%-", "-"):gsub("%-%s+", "-")
+    return BM_Trim(name)
+end

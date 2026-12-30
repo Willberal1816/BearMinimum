@@ -210,13 +210,7 @@ end
 
 
 
-local function PositiveInteger(value)
-    value = tonumber(value)
-    if value and value > 0 then
-        return math.floor(value)
-    end
-    return nil
-end
+local PositiveInteger = BM_PositiveInteger
 
 local RECIPE_ID_FIELDS = {
     "recipeID",

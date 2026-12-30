@@ -25,11 +25,7 @@ end
 
 local SafeCall = BM_SafeCall
 
-local function PositiveInteger(value)
-    value = tonumber(value)
-    if value and value > 0 then return math.floor(value) end
-    return nil
-end
+local PositiveInteger = BM_PositiveInteger
 
 local function ClampNonNegative(value)
     value = tonumber(value) or 0

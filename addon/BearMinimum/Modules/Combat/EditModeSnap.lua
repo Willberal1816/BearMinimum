@@ -25,13 +25,7 @@ local function NumberCall(fn, ...)
     return tonumber(value)
 end
 
-local function IsEditModeOpen()
-    local manager = _G.EditModeManagerFrame
-    if not manager then return false end
-    if type(manager.IsEditModeActive) == "function" and SafeCall(manager.IsEditModeActive, manager) == true then return true end
-    if manager.editModeActive == true then return true end
-    return type(manager.IsShown) == "function" and SafeCall(manager.IsShown, manager) == true or false
-end
+local IsEditModeOpen = BM_IsEditModeOpen
 
 local function IsSnapEnabled()
     local manager = _G.EditModeManagerFrame

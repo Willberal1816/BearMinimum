@@ -68,13 +68,7 @@ end
 
 local InCombat = BM_InCombat
 
-local function IsEditModeOpen()
-    local manager = _G.EditModeManagerFrame
-    if not manager then return false end
-    if manager.IsEditModeActive and manager:IsEditModeActive() then return true end
-    if manager.editModeActive then return true end
-    return manager.IsShown and manager:IsShown() or false
-end
+local IsEditModeOpen = BM_IsEditModeOpen
 
 local function GetDB()
     local root = BM_DB and BM_DB()
