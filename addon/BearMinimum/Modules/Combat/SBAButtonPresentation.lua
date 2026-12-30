@@ -24,7 +24,7 @@ local queued, pendingCombat = false, false
 
 local SafeCall = BM_SafeCall
 
-local function SafeNumber(value)
+local function ParseNumber(value)
     local ok, number = pcall(tonumber, value)
     return ok and number or nil
 end
@@ -86,7 +86,7 @@ end
 local function PreviouslyOwnedSlot()
     local root = type(BM_DB) == "function" and SafeCall(BM_DB) or nil
     local prior = root and root.tt078ShadowSBA
-    return prior and SafeNumber(prior.ownedSlot) or nil
+    return prior and ParseNumber(prior.ownedSlot) or nil
 end
 
 local function FindUnboundNativeButton()
@@ -95,7 +95,7 @@ local function FindUnboundNativeButton()
     for _, prefix in ipairs(PREFIXES) do
         for index = 1, 12 do
             local button = _G[prefix .. index]
-            local slot = button and SafeNumber(button.action) or nil
+            local slot = button and ParseNumber(button.action) or nil
             if IsNativeAssistedAction(slot) and IsStockButtonVisible(button)
                 and not HasKeybinding(button) then
                 if preferred and slot == preferred then return button, slot end
@@ -111,7 +111,7 @@ local function RestoreOriginalAlpha()
     hiddenButton, hiddenSlot, originalAlpha = nil, nil, nil
     if not button then return end
     -- Never overwrite presentation changes already made by another owner.
-    local current = SafeNumber(SafeCall(button.GetAlpha, button))
+    local current = ParseNumber(SafeCall(button.GetAlpha, button))
     if current and current <= 0.001 then
         SafeCall(button.SetAlpha, button, alpha or 1)
     end
@@ -135,7 +135,7 @@ local function Reconcile()
     end
     if not button then return end
 
-    local current = SafeNumber(SafeCall(button.GetAlpha, button))
+    local current = ParseNumber(SafeCall(button.GetAlpha, button))
     if hiddenButton == button then
         if current and current > 0.001 then
             SafeCall(button.SetAlpha, button, 0)
@@ -146,7 +146,7 @@ local function Reconcile()
     -- Preserve another presenter's already invisible button.
     if not current or current <= 0.001 then return end
     local ok = pcall(button.SetAlpha, button, 0)
-    if ok and SafeNumber(SafeCall(button.GetAlpha, button)) == 0 then
+    if ok and ParseNumber(SafeCall(button.GetAlpha, button)) == 0 then
         hiddenButton, hiddenSlot, originalAlpha = button, slot, current
     end
 end

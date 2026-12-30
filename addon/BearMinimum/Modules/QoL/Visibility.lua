@@ -56,7 +56,7 @@ local function CanMutate(frame)
     return frame and not FrameIsProtected(frame) and not InCombat()
 end
 
-local function SafeShown(frame)
+local function SafeFrameShown(frame)
     if not frame or not frame.IsShown then return false end
     local ok, shown = pcall(frame.IsShown, frame)
     return ok and shown == true
@@ -100,7 +100,7 @@ local function SaveRootState(frame)
     if not frame or rootState[frame] then return end
     rootState[frame] = {
         alpha = SafeAlpha(frame),
-        wasShown = SafeShown(frame),
+        wasShown = SafeFrameShown(frame),
         hiddenByBearMinimum = false,
     }
 end
@@ -110,7 +110,7 @@ local function HideRoot(frame)
     SaveRootState(frame)
     local state = rootState[frame]
     if frame.SetAlpha then pcall(frame.SetAlpha, frame, 0) end
-    if SafeShown(frame) and frame.Hide then
+    if SafeFrameShown(frame) and frame.Hide then
         local ok = pcall(frame.Hide, frame)
         if ok then state.hiddenByBearMinimum = true end
     end
@@ -200,7 +200,7 @@ local function PositionDungeonEye(button)
     local anchor = _G.Minimap or _G.MinimapCluster or UIParent
     local parent = _G.MinimapCluster or UIParent
     if not button or not anchor or not parent or not CanMutate(button) then return end
-    if button.IsShown and not SafeShown(button) then return end
+    if button.IsShown and not SafeFrameShown(button) then return end
     if not button.SetParent or not button.ClearAllPoints or not button.SetPoint then return end
 
     SaveQueueEyeState(button)
@@ -384,8 +384,8 @@ end
 
 local function SkipCinematic()
     if not IsActive() then return end
-    local cinematicActive = _G.CinematicFrame and SafeShown(_G.CinematicFrame)
-    local movieActive = _G.MovieFrame and SafeShown(_G.MovieFrame)
+    local cinematicActive = _G.CinematicFrame and SafeFrameShown(_G.CinematicFrame)
+    local movieActive = _G.MovieFrame and SafeFrameShown(_G.MovieFrame)
     if cinematicActive then
         if _G.CinematicFrame_CancelCinematic then pcall(_G.CinematicFrame_CancelCinematic)
         elseif _G.StopCinematic then pcall(_G.StopCinematic) end

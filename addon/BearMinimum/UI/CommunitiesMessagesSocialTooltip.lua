@@ -25,7 +25,7 @@ local function IsSecret(value)
     return ok and secret == true
 end
 
-local function SafeNumber(value)
+local function ParseNumber(value)
     if value == nil or IsSecret(value) then return nil end
     local ok, numberValue = pcall(tonumber, value)
     return ok and numberValue or nil
@@ -102,7 +102,7 @@ local function BuildIdentity(context)
     if realm == "" then realm = RealmFromName(fullName) end
     local zone = SafeText((gameInfo and gameInfo.areaName) or (wowInfo and (wowInfo.area or wowInfo.areaName)) or record.area or record.friendActivityText)
     if zone == "Unknown" then zone = "" end
-    local level = SafeNumber((gameInfo and gameInfo.characterLevel) or (wowInfo and wowInfo.level) or record.level)
+    local level = ParseNumber((gameInfo and gameInfo.characterLevel) or (wowInfo and wowInfo.level) or record.level)
     local race = SafeText((gameInfo and gameInfo.raceName) or (guidInfo and guidInfo.raceName) or record.raceName)
     local className = SafeText((gameInfo and gameInfo.className) or (wowInfo and wowInfo.className) or (guidInfo and guidInfo.className) or record.className)
     local classToken = SafeText((gameInfo and (gameInfo.classFilename or gameInfo.classFileName))
@@ -127,7 +127,7 @@ local function RatingForToken(token)
     token = Trim(token)
     if token == "" or not (C_PlayerInfo and type(C_PlayerInfo.GetPlayerMythicPlusRatingSummary) == "function") then return nil end
     local ok, summary = pcall(C_PlayerInfo.GetPlayerMythicPlusRatingSummary, token)
-    return ok and type(summary) == "table" and SafeNumber(summary.currentSeasonScore) or nil
+    return ok and type(summary) == "table" and ParseNumber(summary.currentSeasonScore) or nil
 end
 
 local function UnitMatchesGUID(token, guid)
@@ -174,13 +174,13 @@ local function AppendRating(tooltip, info)
         if ok and type(color) == "table" then
             if type(color.GetRGB) == "function" then
                 local okRGB, cr, cg, cb = pcall(color.GetRGB, color)
-                if okRGB then r, g, b = SafeNumber(cr) or r, SafeNumber(cg) or g, SafeNumber(cb) or b end
+                if okRGB then r, g, b = ParseNumber(cr) or r, ParseNumber(cg) or g, ParseNumber(cb) or b end
             end
-            r, g, b = SafeNumber(color.r) or r, SafeNumber(color.g) or g, SafeNumber(color.b) or b
+            r, g, b = ParseNumber(color.r) or r, ParseNumber(color.g) or g, ParseNumber(color.b) or b
         end
     end
     local function Byte(value)
-        return math.floor((math.max(0, math.min(1, SafeNumber(value) or 1)) * 255) + 0.5)
+        return math.floor((math.max(0, math.min(1, ParseNumber(value) or 1)) * 255) + 0.5)
     end
     tooltip:AddLine(string.format("|cffffd100Mythic+ Rating:|r |cff%02x%02x%02x%d|r", Byte(r), Byte(g), Byte(b), math.floor(score + 0.5)), 1, 1, 1, false)
 end

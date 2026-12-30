@@ -105,7 +105,7 @@ local function IsReadableTable(value)
     return true
 end
 
-local function SafeNumber(value)
+local function ParseNumber(value)
     if not IsReadableValue(value) then return nil end
     local ok, number = pcall(tonumber, value)
     if not ok then return nil end
@@ -127,7 +127,7 @@ local function IsAuraInspectionSafe()
         return false
     end
     if C_ChallengeMode and type(C_ChallengeMode.GetActiveChallengeMapID) == "function" then
-        local mapID = SafeNumber(SafeCall(C_ChallengeMode.GetActiveChallengeMapID))
+        local mapID = ParseNumber(SafeCall(C_ChallengeMode.GetActiveChallengeMapID))
         if mapID and mapID > 0 then return false end
     end
     if type(GetInstanceInfo) == "function" then
@@ -253,16 +253,16 @@ local function RebuildRosterAndAuras()
     ResolvePlayerDefinition()
 
     if type(IsInRaid) == "function" and SafeCall(IsInRaid) == true then
-        local count = SafeNumber(SafeCall(GetNumGroupMembers)) or 0
+        local count = ParseNumber(SafeCall(GetNumGroupMembers)) or 0
         for index = 1, count do AddRosterUnit("raid" .. index) end
     else
         AddRosterUnit("player")
         if type(IsInGroup) == "function" and SafeCall(IsInGroup) == true then
             local count
             if type(GetNumSubgroupMembers) == "function" then
-                count = SafeNumber(SafeCall(GetNumSubgroupMembers)) or 0
+                count = ParseNumber(SafeCall(GetNumSubgroupMembers)) or 0
             else
-                count = math.max(0, (SafeNumber(SafeCall(GetNumGroupMembers)) or 1) - 1)
+                count = math.max(0, (ParseNumber(SafeCall(GetNumGroupMembers)) or 1) - 1)
             end
             for index = 1, count do AddRosterUnit("party" .. index) end
         end
@@ -315,13 +315,13 @@ local function ScanPaladinAuraSources()
 
     for _, aura in ipairs(ownAuras) do
         if not IsReadableTable(aura) then return nil end
-        local spellID = SafeNumber(aura.spellId)
+        local spellID = ParseNumber(aura.spellId)
         if spellID and PALADIN_AURAS[spellID] then ownAura = spellID end
     end
 
     for _, aura in ipairs(otherAuras) do
         if not IsReadableTable(aura) then return nil end
-        local spellID = SafeNumber(aura.spellId)
+        local spellID = ParseNumber(aura.spellId)
         if spellID and PALADIN_AURAS[spellID] then other[spellID] = true end
     end
 

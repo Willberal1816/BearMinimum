@@ -32,7 +32,7 @@ local function ClampNonNegative(value)
     return value
 end
 
-local function SafeShown(object)
+local function SafeFrameShown(object)
     if type(object) ~= "table" or type(object.IsShown) ~= "function" then return false end
     local ok, shown = pcall(object.IsShown, object)
     return ok and shown == true
@@ -64,7 +64,7 @@ local function IsCraftingRecipePageVisible(root)
     root = root or ProfessionsRoot()
     local page = CraftingPage(root)
     local form = SchematicForm(root)
-    return SafeShown(root) and SafeShown(page) and SafeVisible(page) and (not form or SafeVisible(form) or SafeShown(form))
+    return SafeFrameShown(root) and SafeFrameShown(page) and SafeVisible(page) and (not form or SafeVisible(form) or SafeFrameShown(form))
 end
 
 
@@ -107,7 +107,7 @@ end
 
 local function RememberHiddenTrackControl(object)
     if (type(object) ~= "table" and type(object) ~= "userdata") or hiddenTrackRecipeControls[object] then return end
-    hiddenTrackRecipeControls[object] = SafeShown(object)
+    hiddenTrackRecipeControls[object] = SafeFrameShown(object)
 end
 
 local function HideTrackControl(object)

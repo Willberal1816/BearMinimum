@@ -35,7 +35,7 @@ local function IsSelected(key)
     return IsOn() and db and db[key] == true
 end
 
-local function SafeNumber(value)
+local function ParseNumber(value)
     local ok, result = pcall(function()
         if issecretvalue and issecretvalue(value) then return nil end
         return tonumber(value)
@@ -60,7 +60,7 @@ local function SafeTableNumber(data, ...)
         local key = select(index, ...)
         local ok, value = pcall(function() return data[key] end)
         if ok then
-            local numberValue = SafeNumber(value)
+            local numberValue = ParseNumber(value)
             if numberValue then return numberValue end
         end
     end
@@ -84,12 +84,12 @@ local function IDFromLink(link, kind)
     link = SafeString(link)
     if not link then return nil end
     local ok, value = pcall(string.match, link, kind .. ":(%d+)")
-    if ok then return SafeNumber(value) end
+    if ok then return ParseNumber(value) end
     return nil
 end
 
 local function AddIDLine(tooltip, label, value)
-    value = SafeNumber(value)
+    value = ParseNumber(value)
     if not tooltip or not value or type(tooltip.AddLine) ~= "function" then return end
     pcall(tooltip.AddLine, tooltip, "BearMinimum " .. label .. ": " .. tostring(value), 0.72, 0.88, 1.00, true)
 end
@@ -116,7 +116,7 @@ local function GetSpellID(data)
 
     if GameTooltip and type(GameTooltip.GetSpell) == "function" then
         local ok, _, spellID = pcall(GameTooltip.GetSpell, GameTooltip)
-        if ok then return SafeNumber(spellID) end
+        if ok then return ParseNumber(spellID) end
     end
 end
 
@@ -138,7 +138,7 @@ local function GetNPCIDFromGUID(guid)
         if type(guid) ~= "string" then return nil end
         return guid:match("^%a+%-%d+%-%d+%-%d+%-%d+%-(%d+)%-")
     end)
-    if ok then return SafeNumber(npcID) end
+    if ok then return ParseNumber(npcID) end
     return nil
 end
 

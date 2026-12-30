@@ -26,7 +26,7 @@ local function SafeField(object, key)
     return value
 end
 
-local function SafeCall(object, methodName, ...)
+local function SafeMethodCall(object, methodName, ...)
     local method = SafeField(object, methodName)
     if type(method) ~= "function" then return nil end
     local ok, a, b, c, d, e = pcall(method, object, ...)
@@ -43,7 +43,7 @@ local function IsFrameLike(value)
 end
 
 local function IsVisible(frame)
-    return IsFrameLike(frame) and SafeCall(frame, "IsVisible") == true
+    return IsFrameLike(frame) and SafeMethodCall(frame, "IsVisible") == true
 end
 
 local function ResolveCreateButton(owner)
@@ -109,12 +109,12 @@ local function ResolveActiveOwner()
 end
 
 local function CapturePlacement(frame)
-    local numPoints = tonumber(SafeCall(frame, "GetNumPoints")) or 0
+    local numPoints = tonumber(SafeMethodCall(frame, "GetNumPoints")) or 0
     if numPoints < 1 then return nil end
 
     local points = {}
     for index = 1, numPoints do
-        local point, relativeTo, relativePoint, xOffset, yOffset = SafeCall(frame, "GetPoint", index)
+        local point, relativeTo, relativePoint, xOffset, yOffset = SafeMethodCall(frame, "GetPoint", index)
         if point then
             points[#points + 1] = {
                 point = point,
@@ -135,9 +135,9 @@ local function RestorePlacement()
     savedPlacement = nil
     if not placement or not IsFrameLike(placement.frame) then return end
 
-    SafeCall(placement.frame, "ClearAllPoints")
+    SafeMethodCall(placement.frame, "ClearAllPoints")
     for _, pointInfo in ipairs(placement.points) do
-        SafeCall(
+        SafeMethodCall(
             placement.frame,
             "SetPoint",
             pointInfo.point,
@@ -169,8 +169,8 @@ local function PositionActiveProfessionCast(serial)
     local createButton = ResolveCreateButton(owner)
     local castBar = _G and _G.PlayerCastingBarFrame
     if not IsVisible(createButton) or not IsFrameLike(castBar) then return end
-    if SafeCall(castBar, "IsAttachedToPlayerFrame") ~= false then return end
-    if SafeCall(castBar, "IsVisible") ~= true then return end
+    if SafeMethodCall(castBar, "IsAttachedToPlayerFrame") ~= false then return end
+    if SafeMethodCall(castBar, "IsVisible") ~= true then return end
 
     RestorePlacement()
     positionSerial = serial
@@ -178,8 +178,8 @@ local function PositionActiveProfessionCast(serial)
     if not savedPlacement then return end
 
     EnsureCastBarHideHook(castBar)
-    SafeCall(castBar, "ClearAllPoints")
-    SafeCall(castBar, "SetPoint", "RIGHT", createButton, "LEFT", -CREATE_BUTTON_GAP, CAST_BAR_VERTICAL_OFFSET)
+    SafeMethodCall(castBar, "ClearAllPoints")
+    SafeMethodCall(castBar, "SetPoint", "RIGHT", createButton, "LEFT", -CREATE_BUTTON_GAP, CAST_BAR_VERTICAL_OFFSET)
 end
 
 local function OnCastStart()
@@ -194,7 +194,7 @@ end
 
 local function OnCastEnd()
     local castBar = savedPlacement and savedPlacement.frame
-    if castBarHideHooked and IsFrameLike(castBar) and SafeCall(castBar, "IsVisible") == true then
+    if castBarHideHooked and IsFrameLike(castBar) and SafeMethodCall(castBar, "IsVisible") == true then
         return
     end
     RestorePlacement()

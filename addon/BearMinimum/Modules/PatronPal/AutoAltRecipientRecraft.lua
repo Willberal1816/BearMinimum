@@ -33,7 +33,7 @@ local function Normalize(text)
     return Trim(text):lower()
 end
 
-local function SafeShown(frame)
+local function SafeFrameShown(frame)
     if type(frame) ~= "table" or type(frame.IsShown) ~= "function" then
         return false
     end
@@ -257,7 +257,7 @@ end
 
 local function UpdateRecraftAutoAltRecipient(root, form)
     local recipientBox = form and form.OrderRecipientTarget or nil
-    if not SafeShown(recipientBox) then
+    if not SafeFrameShown(recipientBox) then
         return false
     end
 
@@ -364,7 +364,7 @@ function CPP.UpdateAutoAltRecipient()
     local root = _G.ProfessionsCustomerOrdersFrame
     local form = root and root.Form or nil
 
-    if not SafeShown(root) then
+    if not SafeFrameShown(root) then
         ClearManagedRecraftRecipient(form)
         ResetRecraftState()
         return BaseUpdateAutoAltRecipient()
@@ -372,14 +372,14 @@ function CPP.UpdateAutoAltRecipient()
 
     EnsureRecraftRootLifecycle(root)
 
-    if SafeShown(form) and type(form.order) == "table" and form.order.isRecraft == true then
+    if SafeFrameShown(form) and type(form.order) == "table" and form.order.isRecraft == true then
         -- Do not fall through to the generic visible-text resolver while the
         -- Recraft form is waiting for an item. The selected item GUID is the
         -- authoritative state transition for this workflow.
         return UpdateRecraftAutoAltRecipient(root, form)
     end
 
-    if SafeShown(form) and type(form.order) == "table" then
+    if SafeFrameShown(form) and type(form.order) == "table" then
         -- A real non-Recraft order replaced the Recraft workflow while the
         -- customer-order window stayed open. Clear only PatronPal-owned text,
         -- then return ownership to the established normal-order implementation.

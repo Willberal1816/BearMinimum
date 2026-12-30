@@ -9,7 +9,7 @@ local function Print(message)
     end
 end
 
-local function SafeShown(frame)
+local function SafeFrameShown(frame)
     if type(frame) ~= "table" or type(frame.IsShown) ~= "function" then
         return false
     end
@@ -131,7 +131,7 @@ end
 
 local function RememberHiddenTrackControl(object)
     if (type(object) ~= "table" and type(object) ~= "userdata") or hiddenTrackRecipeControls[object] then return end
-    hiddenTrackRecipeControls[object] = SafeShown(object)
+    hiddenTrackRecipeControls[object] = SafeFrameShown(object)
 end
 
 local function HideTrackControl(object)
@@ -1012,7 +1012,7 @@ end
 
 local function UpdateButton()
     local root = RootFrame()
-    if not root or not SafeShown(root) then
+    if not root or not SafeFrameShown(root) then
         return
     end
 
@@ -1045,7 +1045,7 @@ local function RunScheduledUpdate()
     updateScheduled = false
 
     local root = RootFrame()
-    if root and SafeShown(root) then
+    if root and SafeFrameShown(root) then
         UpdateButton()
     elseif root then
         if root.CPP_CustomerOrderShoppingListButton then

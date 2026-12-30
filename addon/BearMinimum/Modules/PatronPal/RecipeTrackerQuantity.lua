@@ -11,7 +11,7 @@ local function PositiveInteger(value)
     return math.floor(number)
 end
 
-local function SafeCall(object, methodName, ...)
+local function SafeMethodCall(object, methodName, ...)
     if object == nil then return nil end
     local valueType = type(object)
     if valueType ~= "table" and valueType ~= "userdata" then return nil end
@@ -82,8 +82,8 @@ end
 
 local function FindRecipeTitle(block, recipesByName)
     for _, region in ipairs(CollectDirectRegions(block)) do
-        if SafeCall(region, "GetObjectType") == "FontString" then
-            local text = SafeCall(region, "GetText")
+        if SafeMethodCall(region, "GetObjectType") == "FontString" then
+            local text = SafeMethodCall(region, "GetText")
             local recipe = recipesByName[NormalizeTrackerText(text)]
             if recipe then return region, recipe end
         end
@@ -104,7 +104,7 @@ end
 
 local function SetObjectShown(object, shown)
     if not object then return end
-    local currentShown = SafeCall(object, "IsShown")
+    local currentShown = SafeMethodCall(object, "IsShown")
     if shown == true and currentShown ~= true and type(object.Show) == "function" then
         pcall(object.Show, object)
     elseif shown == false and currentShown ~= false and type(object.Hide) == "function" then
@@ -131,7 +131,7 @@ end
 local function GetRowRegions(row)
     local fontStrings, textures = {}, {}
     for _, region in ipairs(CollectDirectRegions(row)) do
-        local objectType = SafeCall(region, "GetObjectType")
+        local objectType = SafeMethodCall(region, "GetObjectType")
         if objectType == "FontString" then
             fontStrings[#fontStrings + 1] = region
         elseif objectType == "Texture" then
@@ -143,7 +143,7 @@ local function GetRowRegions(row)
 
     local bullet, valueText
     for _, fontString in ipairs(fontStrings) do
-        local text = SafeCall(fontString, "GetText")
+        local text = SafeMethodCall(fontString, "GetText")
         if type(text) == "string" and text:match("^%s*%-%s*$") then
             bullet = fontString
         elseif not valueText then
@@ -163,7 +163,7 @@ local function GetRowRegions(row)
 
     local checkTexture, checkGlow, barGlow
     for _, texture in ipairs(textures) do
-        local atlas = SafeCall(texture, "GetAtlas")
+        local atlas = SafeMethodCall(texture, "GetAtlas")
         if atlas == "UI-QuestTracker-Tracker-Check" then
             checkTexture = texture
         elseif atlas == "UI-QuestTracker-Tracker-Check-Glow" then
@@ -391,8 +391,8 @@ local function CaptureTextureState(texture)
     if not texture then return nil end
     return {
         object = texture,
-        shown = SafeCall(texture, "IsShown") == true,
-        alpha = tonumber(SafeCall(texture, "GetAlpha")),
+        shown = SafeMethodCall(texture, "IsShown") == true,
+        alpha = tonumber(SafeMethodCall(texture, "GetAlpha")),
     }
 end
 
@@ -405,8 +405,8 @@ local function RestoreTextureState(textureState)
 end
 
 local function CapturePatronRowState(previous, row)
-    local currentValueText = SafeCall(row.valueText, "GetText")
-    local currentShown = SafeCall(row.frame, "IsShown") == true
+    local currentValueText = SafeMethodCall(row.valueText, "GetText")
+    local currentShown = SafeMethodCall(row.frame, "IsShown") == true
     local sameObjects = type(previous) == "table"
         and previous.frame == row.frame
         and previous.bullet == row.bullet
@@ -428,9 +428,9 @@ local function CapturePatronRowState(previous, row)
         checkGlow = row.checkGlow,
         barGlow = row.barGlow,
         baseRowShown = currentShown,
-        baseBulletShown = SafeCall(row.bullet, "IsShown") == true,
-        baseValueShown = SafeCall(row.valueText, "IsShown") == true,
-        baseBulletText = SafeCall(row.bullet, "GetText") or "- ",
+        baseBulletShown = SafeMethodCall(row.bullet, "IsShown") == true,
+        baseValueShown = SafeMethodCall(row.valueText, "IsShown") == true,
+        baseBulletText = SafeMethodCall(row.bullet, "GetText") or "- ",
         baseValueText = type(currentValueText) == "string" and currentValueText or "",
         baseValueColor = GetFontStringColor(row.valueText),
         baseCheck = CaptureTextureState(row.checkTexture),
@@ -469,7 +469,7 @@ local function RestorePatronRows(block)
     for _, rowState in ipairs(state.rows or {}) do RestorePatronRow(rowState) end
 
     local changed = false
-    local currentHeight = tonumber(SafeCall(block, "GetHeight"))
+    local currentHeight = tonumber(SafeMethodCall(block, "GetHeight"))
     if state.baseBlockHeight and state.appliedHeight and currentHeight
         and math.abs(currentHeight - state.appliedHeight) < 0.25
         and math.abs(currentHeight - state.baseBlockHeight) >= 0.25
@@ -511,14 +511,14 @@ end
 
 local function CalculateCompactBlockHeight(block, title, rows, visibleCount)
     visibleCount = math.max(0, tonumber(visibleCount) or 0)
-    local blockTop = tonumber(SafeCall(block, "GetTop"))
+    local blockTop = tonumber(SafeMethodCall(block, "GetTop"))
     local lastRow = visibleCount > 0 and rows[visibleCount] and rows[visibleCount].frame or nil
-    local lastBottom = lastRow and tonumber(SafeCall(lastRow, "GetBottom")) or nil
+    local lastBottom = lastRow and tonumber(SafeMethodCall(lastRow, "GetBottom")) or nil
     if blockTop and lastBottom and blockTop > lastBottom then
         return math.max(1, math.ceil((blockTop - lastBottom) - 0.001))
     end
 
-    local titleHeight = tonumber(SafeCall(title, "GetHeight")) or 12
+    local titleHeight = tonumber(SafeMethodCall(title, "GetHeight")) or 12
     return math.max(1, math.ceil(titleHeight + (visibleCount * 16)))
 end
 
@@ -580,7 +580,7 @@ local function ApplyExactPatronRows(block, title, recipe)
         oldState = nil
     end
 
-    local currentHeight = tonumber(SafeCall(block, "GetHeight"))
+    local currentHeight = tonumber(SafeMethodCall(block, "GetHeight"))
     local reuseBaseHeight = type(oldState) == "table"
         and oldState.appliedHeight
         and currentHeight
@@ -645,7 +645,7 @@ local function ApplyExactPatronRows(block, title, recipe)
             SetTextureCompletionState(row.checkTexture, false)
             SetTextureCompletionState(row.checkGlow, false)
             SetTextureCompletionState(row.barGlow, false)
-            rowState.appliedValueText = SafeCall(row.valueText, "GetText")
+            rowState.appliedValueText = SafeMethodCall(row.valueText, "GetText")
             rowState.appliedHidden = true
         end
     end
@@ -667,7 +667,7 @@ local function ApplyExactPatronRows(block, title, recipe)
     end
 
     local layoutChanged = false
-    currentHeight = tonumber(SafeCall(block, "GetHeight"))
+    currentHeight = tonumber(SafeMethodCall(block, "GetHeight"))
     if desiredHeight and currentHeight and math.abs(currentHeight - desiredHeight) >= 0.25
         and type(block.SetHeight) == "function"
     then
@@ -684,7 +684,7 @@ local indicatorStates = setmetatable({}, { __mode = "k" })
 local function RestoreRecipeTitle(state)
     if type(state) ~= "table" then return end
     local title = state.title
-    local currentText = title and SafeCall(title, "GetText") or nil
+    local currentText = title and SafeMethodCall(title, "GetText") or nil
     if title and type(state.baseText) == "string" and currentText == state.appliedText
         and type(title.SetText) == "function"
     then
@@ -715,7 +715,7 @@ local function ShowQuantityIndicator(block, title, recipe)
     end
     state.title = title
 
-    local currentText = SafeCall(title, "GetText")
+    local currentText = SafeMethodCall(title, "GetText")
     local baseText
     if currentText == state.appliedText and type(state.baseText) == "string" then
         baseText = state.baseText

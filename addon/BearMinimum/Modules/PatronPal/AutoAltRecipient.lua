@@ -44,7 +44,7 @@ local function RootFrame()
     return _G.ProfessionsCustomerOrdersFrame
 end
 
-local function SafeShown(frame)
+local function SafeFrameShown(frame)
     if type(frame) ~= "table" or type(frame.IsShown) ~= "function" then
         return false
     end
@@ -1230,7 +1230,7 @@ end
 
 GetSelectedOrderSelection = function()
     local root = RootFrame()
-    if not root or not SafeShown(root) then
+    if not root or not SafeFrameShown(root) then
         return nil, "Place Crafting Order window is not open."
     end
 
@@ -1339,7 +1339,7 @@ function CPP.UpdateAutoAltRecipient()
     end
 
     local root = RootFrame()
-    if not root or not SafeShown(root) then
+    if not root or not SafeFrameShown(root) then
         ResetAutoState()
         return false
     end
@@ -1450,7 +1450,7 @@ if autoFrame then
 
         activeTicker = C_Timer.NewTicker(AUTO_FILL_ACTIVE_INTERVAL_SECONDS, function()
             local root = RootFrame()
-            if root and SafeShown(root) then
+            if root and SafeFrameShown(root) then
                 RunAutoAltRecipientPoll()
                 return
             end
@@ -1489,7 +1489,7 @@ if autoFrame then
         end
 
         local root = HookRootFrame()
-        if root and SafeShown(root) then
+        if root and SafeFrameShown(root) then
             StartActiveTicker()
         else
             StopActiveTicker()
