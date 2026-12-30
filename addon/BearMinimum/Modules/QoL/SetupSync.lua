@@ -12,6 +12,8 @@ local ACCOUNT_BASELINE_CVARS = {
     "damageMeterResetOnNewInstance",
     "autoLootDefault",
     "cameraDistanceMaxZoomFactor",
+    "cameraSavedDistance",
+    "cameraSmoothStyle",
     "enableLootToasts",
     "enableCollectionToasts",
     "enableLearnedRecipeToasts",
@@ -49,7 +51,6 @@ local ACCOUNT_BASELINE_CVARS = {
     "pvpFramesDisplayClassColor",
     "pvpFramesHealthText",
     "pvpFramesDisplayPowerBars",
-    "closedInfoFrames",
 }
 
 local function DB()
@@ -173,7 +174,7 @@ function BM.ApplyAccountBaseline(silent)
     for name, target in pairs(b.cvars) do
         local cur = GetCVarValue(name)
         local shouldSet = cur ~= nil and tostring(cur) ~= tostring(target)
-        if shouldSet and name == "closedInfoFrames" and #tostring(cur) >= 5 then
+        if shouldSet and name == "closedInfoFrames" then
             shouldSet = false
         end
         if shouldSet then
@@ -219,7 +220,7 @@ function BM.PreviewAccountBaseline()
     for name, target in pairs(b.cvars) do
         local cur = GetCVarValue(name)
         local wouldSet = cur ~= nil and tostring(cur) ~= tostring(target)
-        if wouldSet and name == "closedInfoFrames" and #tostring(cur) >= 5 then
+        if wouldSet and name == "closedInfoFrames" then
             wouldSet = false
         end
         if wouldSet then
