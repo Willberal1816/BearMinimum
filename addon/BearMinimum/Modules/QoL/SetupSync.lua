@@ -12,7 +12,6 @@ local ACCOUNT_BASELINE_CVARS = {
     "damageMeterResetOnNewInstance",
     "autoLootDefault",
     "cameraDistanceMaxZoomFactor",
-    "cameraSavedDistance",
     "cameraSmoothStyle",
     "enableLootToasts",
     "enableCollectionToasts",
