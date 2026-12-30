@@ -810,6 +810,14 @@ local function PositionChild(record, objects, mainRecord, metrics)
     record.body:SetPoint("TOP", mainRecord.body, "BOTTOM", 0, -gap)
     record.body:SetSize(childWidth, childHeight)
 
+    if not InCombatLockdown() and objects.frame and type(objects.frame.SetHitRectInsets) == "function" then
+        local fl, fb, fw, fh = objects.frame:GetRect()
+        local bl, bb, bw, bh = record.body:GetRect()
+        if fl and bl and fw and bw then
+            objects.frame:SetHitRectInsets(bl - fl, (fl + fw) - (bl + bw), (fb + fh) - (bb + bh), bb - fb)
+        end
+    end
+
     record.health:ClearAllPoints()
     record.health:SetPoint("TOPLEFT", record.body, "TOPLEFT", 1, -1)
     record.health:SetPoint("BOTTOMRIGHT", record.body, "BOTTOMRIGHT", -1, 1 + powerHeight)

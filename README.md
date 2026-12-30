@@ -6,7 +6,7 @@ Unified World of Warcraft Retail addon (Midnight Patch 12.1.7, Interface `120107
 
 ## Current Release
 
-- **Version:** `12.1.7.1.7`
+- **Version:** `12.1.7.1.8`
 - **Addon Folder:** `addon/BearMinimum`
 - **Install:** Copy the `BearMinimum` folder into `World of Warcraft\_retail_\Interface\AddOns\` and reload (`/reload`).
 - **SavedVariables:** `BearMinimumDB`
