@@ -18,6 +18,7 @@ local ACCOUNT_BASELINE_CVARS = {
     "enableLearnedRecipeToasts",
     "showToastWindow",
     "showTutorials",
+    "closedInfoFrames",
     "chatBubbles",
     "chatBubblesParty",
     "nameplateShowAll",
@@ -173,12 +174,13 @@ function BM.ApplyAccountBaseline(silent)
     for name, target in pairs(b.cvars) do
         local cur = GetCVarValue(name)
         local shouldSet = cur ~= nil and tostring(cur) ~= tostring(target)
-        if shouldSet and name == "closedInfoFrames" then
-            shouldSet = false
-        end
         if shouldSet then
             if SetCVarValue(name, target) then
-                note(name .. "(" .. tostring(cur) .. "->" .. tostring(target) .. ")")
+                if name == "closedInfoFrames" then
+                    note(name)
+                else
+                    note(name .. "(" .. tostring(cur) .. "->" .. tostring(target) .. ")")
+                end
             end
         end
     end
@@ -219,11 +221,12 @@ function BM.PreviewAccountBaseline()
     for name, target in pairs(b.cvars) do
         local cur = GetCVarValue(name)
         local wouldSet = cur ~= nil and tostring(cur) ~= tostring(target)
-        if wouldSet and name == "closedInfoFrames" then
-            wouldSet = false
-        end
         if wouldSet then
-            note(name .. "(" .. tostring(cur) .. "->" .. tostring(target) .. ")")
+            if name == "closedInfoFrames" then
+                note(name)
+            else
+                note(name .. "(" .. tostring(cur) .. "->" .. tostring(target) .. ")")
+            end
         end
     end
     if b.hideCombatLog and not IsCombatLogHidden() then
