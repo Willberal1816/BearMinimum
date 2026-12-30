@@ -37,13 +37,9 @@ local nativeAlpha = setmetatable({}, { __mode = "k" })
 local nativeAuraAlpha = setmetatable({}, { __mode = "k" })
 local unitWatchers = {}
 
-local function IsCombat()
-    return type(InCombatLockdown) == "function" and InCombatLockdown() == true
-end
+local IsCombat = BearMinimum.MinimalisticShared.IsCombat
 
-local function IsSecret(value)
-    return type(issecretvalue) == "function" and issecretvalue(value) == true
-end
+local IsSecret = BearMinimum.MinimalisticShared.IsSecret
 
 local function IsEditMode()
     local manager = _G.EditModeManagerFrame
@@ -55,17 +51,9 @@ local function IsEditMode()
     return manager.editModeActive == true
 end
 
-local function SafeValue(object, methodName)
-    local method = object and object[methodName]
-    if type(method) ~= "function" then return nil end
-    local ok, value = pcall(method, object)
-    if not ok or IsSecret(value) then return nil end
-    return value
-end
+local SafeValue = BearMinimum.MinimalisticShared.SafeValue
 
-local function SafeObjectType(object, expected)
-    return object ~= nil and SafeValue(object, "GetObjectType") == expected
-end
+local SafeObjectType = BearMinimum.MinimalisticShared.SafeObjectType
 
 local function SafeBooleanFunction(functionObject, ...)
     if type(functionObject) ~= "function" then return nil end
@@ -83,19 +71,7 @@ local function CaptureAlpha(object)
     return true
 end
 
-local function EnsurePingable(frame)
-    if not frame or InCombatLockdown() or not PingableType_UnitFrameMixin then return end
-    if type(frame.SetAttribute) == "function" then
-        pcall(frame.SetAttribute, frame, "ping-receiver", true)
-    end
-    frame.IsPingable = true
-    if type(frame.UpdatePingAttributes) ~= "function" then
-        Mixin(frame, PingableType_UnitFrameMixin)
-    end
-    if type(frame.UpdatePingAttributes) == "function" then
-        pcall(frame.UpdatePingAttributes, frame)
-    end
-end
+local EnsurePingable = BearMinimum.MinimalisticShared.EnsurePingable
 
 local function SuppressAlpha(object)
     if not object or type(object.SetAlpha) ~= "function" then return object == nil end

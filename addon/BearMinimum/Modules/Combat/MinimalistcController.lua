@@ -14,13 +14,9 @@ local queuedTarget = false
 local queuedFocus = false
 local editModeHooksInstalled = false
 
-local function IsCombat()
-    return type(InCombatLockdown) == "function" and InCombatLockdown() == true
-end
+local IsCombat = BearMinimum.MinimalisticShared.IsCombat
 
-local function IsSecret(value)
-    return type(issecretvalue) == "function" and issecretvalue(value) == true
-end
+local IsSecret = BearMinimum.MinimalisticShared.IsSecret
 
 local function Owners()
     local ns = BearMinimum

@@ -12,17 +12,9 @@ local CHILD_STATUS_Y_OFFSET = -2
 local originalFont = setmetatable({}, { __mode = "k" })
 local lastAppliedSize = setmetatable({}, { __mode = "k" })
 
-local function IsSecret(value)
-    return type(issecretvalue) == "function" and issecretvalue(value) == true
-end
+local IsSecret = BearMinimum.MinimalisticShared.IsSecret
 
-local function SafeValue(object, methodName)
-    local method = object and object[methodName]
-    if type(method) ~= "function" then return nil end
-    local ok, value = pcall(method, object)
-    if not ok or IsSecret(value) then return nil end
-    return value
-end
+local SafeValue = BearMinimum.MinimalisticShared.SafeValue
 
 local function FindChildStatus(nativeFrame)
     if not nativeFrame or type(nativeFrame.GetChildren) ~= "function" then return nil end

@@ -26,21 +26,11 @@ local CHILD_STATUS_Y_OFFSET = -2
 local records = setmetatable({}, { __mode = "k" })
 local nativeAlpha = setmetatable({}, { __mode = "k" })
 
-local function IsCombat()
-    return type(InCombatLockdown) == "function" and InCombatLockdown() == true
-end
+local IsCombat = BearMinimum.MinimalisticShared.IsCombat
 
-local function IsSecret(value)
-    return type(issecretvalue) == "function" and issecretvalue(value) == true
-end
+local IsSecret = BearMinimum.MinimalisticShared.IsSecret
 
-local function SafeValue(object, methodName)
-    local method = object and object[methodName]
-    if type(method) ~= "function" then return nil end
-    local ok, value = pcall(method, object)
-    if not ok or IsSecret(value) then return nil end
-    return value
-end
+local SafeValue = BearMinimum.MinimalisticShared.SafeValue
 
 local function SafeBooleanFunction(functionObject, ...)
     if type(functionObject) ~= "function" then return nil end

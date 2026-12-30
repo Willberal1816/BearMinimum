@@ -12,7 +12,7 @@
 
 ## X-License: All Rights Reserved
 
-## Version: 12.1.7.1.8
+## Version: 12.1.7.1.9
 
 ## SavedVariables: BearMinimumDB
 
@@ -355,6 +355,7 @@ Core\Database.lua
 
 Core\BM_Core.lua
 
+Modules\Combat\MinimalisticShared.lua
 Modules\Combat\MinimalistcPartyOwner.lua
 
 Modules\Combat\MinimalistcPetPresentationOwner.lua

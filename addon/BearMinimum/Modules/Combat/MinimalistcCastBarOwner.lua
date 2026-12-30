@@ -43,13 +43,9 @@ local stanceFrame
 local nativeStancePoints
 local stanceManaged = false
 
-local function IsCombat()
-    return type(InCombatLockdown) == "function" and InCombatLockdown() == true
-end
+local IsCombat = BearMinimum.MinimalisticShared.IsCombat
 
-local function IsSecret(value)
-    return type(issecretvalue) == "function" and issecretvalue(value) == true
-end
+local IsSecret = BearMinimum.MinimalisticShared.IsSecret
 
 local function IsEditMode()
     local manager = _G.EditModeManagerFrame
@@ -61,13 +57,7 @@ local function IsEditMode()
     return manager.editModeActive == true
 end
 
-local function SafeValue(object, methodName)
-    local method = object and object[methodName]
-    if type(method) ~= "function" then return nil end
-    local ok, value = pcall(method, object)
-    if not ok or IsSecret(value) then return nil end
-    return value
-end
+local SafeValue = BearMinimum.MinimalisticShared.SafeValue
 
 local function IsPlayerUnit(unit)
     if IsSecret(unit) or type(unit) ~= "string" then return false end
