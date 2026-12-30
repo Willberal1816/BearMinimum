@@ -26,9 +26,7 @@ local function EnsureAuctionDB()
     return db.auction
 end
 
-local function Now()
-    return time and time() or 0
-end
+local Now = BM_Now
 
 local function AuctionHouseVisible()
     if CCACHE_IsAuctionHouseVisible then return CCACHE_IsAuctionHouseVisible() == true end

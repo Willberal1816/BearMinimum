@@ -106,9 +106,7 @@ local defaults = {
     },
 }
 
-local function Now()
-    return time and time() or 0
-end
+local Now = BM_Now
 
 
 function CSCD_EnsureProfessionScanStatusFrame()

@@ -5,9 +5,7 @@ local UNDERCUT_REPOST_TTL_SECONDS = 7 * 24 * 60 * 60
 local OWNED_AUCTION_QUERY_DELAY_SECONDS = 0.45
 local CANCEL_PENDING_TIMEOUT_SECONDS = 8
 
-local function Now()
-    return time and time() or 0
-end
+local Now = BM_Now
 
 local function EnsureAuctionDB()
     local db = CCACHE_InitDB and CCACHE_InitDB() or (CCACHE_DB and CCACHE_DB() or {})

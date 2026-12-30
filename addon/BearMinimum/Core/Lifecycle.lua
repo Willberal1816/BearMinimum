@@ -139,3 +139,11 @@ function BM_CleanName(name)
     name = name:gsub("%s+%-", "-"):gsub("%-%s+", "-")
     return BM_Trim(name)
 end
+function BM_Now()
+    return time()
+end
+
+function BM_StripRealm(value)
+    value = BM_Trim(value)
+    return BM_Trim((value:gsub("%-.*$", "")))
+end

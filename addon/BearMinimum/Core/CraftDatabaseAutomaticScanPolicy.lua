@@ -8,9 +8,7 @@ BearMinimum.CraftDatabase = BearMinimum.CraftDatabase or {}
 
 local scheduleToken = 0
 
-local function Now()
-    return time and time() or 0
-end
+local Now = BM_Now
 
 local function CraftDatabaseDB()
     BearMinimumDB.craft = BearMinimumDB.craft or {}
