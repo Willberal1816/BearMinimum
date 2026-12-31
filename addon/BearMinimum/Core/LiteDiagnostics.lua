@@ -310,12 +310,25 @@ end
 taintBtn:SetScript("OnClick", EnableTaintLog)
 eTaintBtn:SetScript("OnClick", EnableTaintLog)
 
+local function SafeDiagText(v)
+    if v == nil then return "" end
+    if (issecretvalue and issecretvalue(v)) or (canaccessvalue and not canaccessvalue(v)) then
+        return "<secret value>"
+    end
+    local ok, s = pcall(tostring, v)
+    if not ok then return "<unprintable>" end
+    if (issecretvalue and issecretvalue(s)) or (canaccessvalue and not canaccessvalue(s)) then
+        return "<secret value>"
+    end
+    return s
+end
+
 local function BuildErrorText()
     local out = {}
     out[#out + 1] = string.format("BearMinimum %s | Lua Errors: %d | Action Blocked: %d | taintLog: %s",
         GetVersion(), #errors, blockedCount, IsTaintLogOn() and "ON" or "OFF")
     if blockedCount > 0 and lastBlocked then
-        out[#out + 1] = "Last blocked: " .. tostring(lastBlocked)
+        out[#out + 1] = "Last blocked: " .. SafeDiagText(lastBlocked)
         if not IsTaintLogOn() then
             out[#out + 1] = "ACTION NEEDED: Click 'Enable taintLog (2)', reload/restart WoW, then check Logs\\taint.log."
         else
@@ -325,7 +338,7 @@ local function BuildErrorText()
     out[#out + 1] = ""
     for i = #errors, 1, -1 do
         local e = errors[i]
-        out[#out + 1] = string.format("[%d] (x%d) %s\n%s\n", i, e.count, e.msg, e.stack or "")
+        out[#out + 1] = string.format("[%d] (x%d) %s\n%s\n", i, e.count, SafeDiagText(e.msg), SafeDiagText(e.stack))
     end
     return table.concat(out, "\n")
 end
@@ -416,8 +429,8 @@ end
 
 -- Capture & suppress Lua error popups cleanly
 local function CaptureError(msg)
-    msg = tostring(msg or "unknown error")
-    local stack = debugstack and debugstack(3, 40, 0) or ""
+    msg = SafeDiagText(msg or "unknown error")
+    local stack = SafeDiagText(debugstack and debugstack(3, 40, 0) or "")
     for _, e in ipairs(errors) do
         if e.msg == msg then
             e.count = e.count + 1
@@ -432,10 +445,14 @@ local function CaptureError(msg)
     RefreshBadge()
 end
 
+local inErrorHandler = false
 if type(geterrorhandler) == "function" and type(seterrorhandler) == "function" then
     origErrorHandler = geterrorhandler()
     seterrorhandler(function(msg)
+        if inErrorHandler then return end
+        inErrorHandler = true
         pcall(CaptureError, msg)
+        inErrorHandler = false
     end)
 end
 
