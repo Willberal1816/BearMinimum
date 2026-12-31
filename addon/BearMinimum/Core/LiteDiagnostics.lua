@@ -451,7 +451,7 @@ ev:SetScript("OnEvent", function(_, event, addon, fn)
         local fnStr = tostring(fn)
         lastBlocked = string.format("%s | %s | %s (%s)", event, tostring(addon), fnStr, combat)
         if fnStr == "UNKNOWN()" or fnStr == "UNKNOWN" then
-            local ok, stack = pcall(debugstack, 2, 25, 0))
+            local ok, stack = pcall(debugstack, 2, 25, 0)
             if ok and type(stack) == "string" and stack ~= "" then
                 lastBlocked = lastBlocked .. "\nStack:\n" .. stack:gsub("\n+$", "")
             end
