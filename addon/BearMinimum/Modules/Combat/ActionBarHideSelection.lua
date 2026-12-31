@@ -215,20 +215,24 @@ local function UpdateHoverAlpha()
         return
     end
     local activeCount = 0
+    local anyHovered = false
     for _, spec in ipairs(BARS) do
         if db.hiddenBars[spec.number] == true then
             activeCount = activeCount + 1
-            local bar = GetFrame(spec)
-            if bar then
-                local shouldHide = not IsBarAreaHovered(spec, bar)
-                if lastHoverAlpha[spec.number] ~= shouldHide then
-                    lastHoverAlpha[spec.number] = shouldHide
-                    ApplyBar(spec, shouldHide)
-                end
+            if not anyHovered then
+                local bar = GetFrame(spec)
+                if bar and IsBarAreaHovered(spec, bar) then anyHovered = true end
             end
         end
     end
-    if activeCount == 0 then StopHoverTicker() end
+    if activeCount == 0 then StopHoverTicker(); return end
+    local shouldHide = not anyHovered
+    for _, spec in ipairs(BARS) do
+        if db.hiddenBars[spec.number] == true and lastHoverAlpha[spec.number] ~= shouldHide then
+            lastHoverAlpha[spec.number] = shouldHide
+            ApplyBar(spec, shouldHide)
+        end
+    end
 end
 
 local function StartHoverTicker()
@@ -250,11 +254,17 @@ function Engine:Refresh(reason)
     if not db then return false end
 
     local anySelected = false
+    local anyHovered = false
+    for _, spec in ipairs(BARS) do
+        if EffectiveHidden(spec.number, db) then
+            anySelected = true
+            local bar = GetFrame(spec)
+            if bar and IsBarAreaHovered(spec, bar) then anyHovered = true end
+        end
+    end
     for _, spec in ipairs(BARS) do
         local selected = EffectiveHidden(spec.number, db)
-        if selected then anySelected = true end
-        local bar = GetFrame(spec)
-        local desired = selected and not (bar and IsBarAreaHovered(spec, bar)) or false
+        local desired = selected and not anyHovered or false
         lastHoverAlpha[spec.number] = desired
         local ok, failure = ApplyBar(spec, desired)
         if ok then
