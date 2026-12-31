@@ -95,6 +95,14 @@ local badgeText = badge:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall
 badgeText:SetPoint("CENTER", 0, 0)
 badgeText:SetText("!")
 
+local badgePulse = badge:CreateAnimationGroup()
+badgePulse:SetLooping("BOUNCE")
+local badgeAlpha = badgePulse:CreateAnimation("Alpha")
+badgeAlpha:SetFromAlpha(1.0)
+badgeAlpha:SetToAlpha(0.25)
+badgeAlpha:SetDuration(0.6)
+badgeAlpha:SetSmoothing("IN_OUT")
+
 -- Compact popup panel
 local panel = CreateFrame("Frame", "BearMinimumLiteDiagPanel", UIParent, "BasicFrameTemplateWithInset")
 panel:SetSize(258, 136)
@@ -253,7 +261,10 @@ local function RefreshBadge()
     if total > 0 then
         badgeText:SetText(unreadErrors > 0 and tostring(math.min(99, unreadErrors)) or "!")
         badge:Show()
+        if not badgePulse:IsPlaying() then badgePulse:Play() end
     else
+        if badgePulse:IsPlaying() then badgePulse:Stop() end
+        badge:SetAlpha(1)
         badge:Hide()
     end
 end
