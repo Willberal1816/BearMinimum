@@ -1466,7 +1466,7 @@ local function RegisterPrivateChatRoutingHooks()
     -- (overwriting ChatFrame_SendTell/SendTell/SendTellWithMessage taints whispers in PvP).
     if type(hooksecurefunc) == "function" and type(ChatFrame_SendTell) == "function" then
         hooksecurefunc("ChatFrame_SendTell", function(name)
-            if not (InCombatLockdown and InCombatLockdown()) then
+            if not (InCombatLockdown and InCombatLockdown()) and not (C_ChatInfo and C_ChatInfo.InChatMessagingLockdown and C_ChatInfo.InChatMessagingLockdown()) then
                 pcall(OpenBearMinimumPrivateChat, name, true)
             end
         end)

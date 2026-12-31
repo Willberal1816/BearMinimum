@@ -298,6 +298,7 @@ local function ExecutePendingRedirect()
 end
 
 local function ScheduleRedirect(target, draft, editBox)
+    if C_ChatInfo and C_ChatInfo.InChatMessagingLockdown and C_ChatInfo.InChatMessagingLockdown() then return end
     editBox = editBox or CurrentBlizzardEditBox()
     local resolvedTarget = CleanName(target)
     if resolvedTarget == "" then resolvedTarget = ExtractWhisperTarget(editBox) end
