@@ -20,6 +20,7 @@ local ACCOUNT_BASELINE_CVARS = {
     "showTutorials",
     "closedInfoFrames",
     "showTargetOfTarget",
+    "cooldownViewerEnabled",
     "chatBubbles",
     "chatBubblesParty",
     "nameplateShowAll",
