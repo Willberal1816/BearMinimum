@@ -21,6 +21,7 @@ local ACCOUNT_BASELINE_CVARS = {
     "closedInfoFrames",
     "showTargetOfTarget",
     "cooldownViewerEnabled",
+    "AutoPushSpellToActionBar",
     "chatBubbles",
     "chatBubblesParty",
     "nameplateShowAll",
