@@ -182,6 +182,60 @@ local function EffectiveHidden(number, db)
     return MasterEnabled() and not EditModeOpen() and db.hiddenBars[number] == true
 end
 
+local hoverTicker = nil
+local lastHoverAlpha = {}
+
+local function StopHoverTicker()
+    if hoverTicker and type(hoverTicker.Cancel) == "function" then
+        hoverTicker:Cancel()
+    end
+    hoverTicker = nil
+    for k in pairs(lastHoverAlpha) do lastHoverAlpha[k] = nil end
+end
+
+local function IsBarAreaHovered(spec, bar)
+    if not bar then return false end
+    if type(bar.IsMouseOver) == "function" and bar:IsMouseOver() then return true end
+    local prefix = spec.mainBar and "ActionButton" or (spec.frameName .. "Button")
+    for i = 1, 12 do
+        local btn = _G[prefix .. i]
+        if btn and type(btn.IsShown) == "function" and btn:IsShown()
+            and type(btn.IsMouseOver) == "function" and btn:IsMouseOver() then
+            return true
+        end
+    end
+    return false
+end
+
+local function UpdateHoverAlpha()
+    if SpecialActionSuspended() or InCombat() then return end
+    local db = GetDB()
+    if not db or not MasterEnabled() or EditModeOpen() then
+        StopHoverTicker()
+        return
+    end
+    local activeCount = 0
+    for _, spec in ipairs(BARS) do
+        if db.hiddenBars[spec.number] == true then
+            activeCount = activeCount + 1
+            local bar = GetFrame(spec)
+            if bar then
+                local shouldHide = not IsBarAreaHovered(spec, bar)
+                if lastHoverAlpha[spec.number] ~= shouldHide then
+                    lastHoverAlpha[spec.number] = shouldHide
+                    ApplyBar(spec, shouldHide)
+                end
+            end
+        end
+    end
+    if activeCount == 0 then StopHoverTicker() end
+end
+
+local function StartHoverTicker()
+    if hoverTicker or not (C_Timer and C_Timer.NewTicker) then return end
+    hoverTicker = C_Timer.NewTicker(0.20, UpdateHoverAlpha)
+end
+
 function Engine:Refresh(reason)
     if SpecialActionSuspended() then
         refreshPending = true
@@ -195,8 +249,13 @@ function Engine:Refresh(reason)
     local db = GetDB()
     if not db then return false end
 
+    local anySelected = false
     for _, spec in ipairs(BARS) do
-        local desired = EffectiveHidden(spec.number, db)
+        local selected = EffectiveHidden(spec.number, db)
+        if selected then anySelected = true end
+        local bar = GetFrame(spec)
+        local desired = selected and not (bar and IsBarAreaHovered(spec, bar)) or false
+        lastHoverAlpha[spec.number] = desired
         local ok, failure = ApplyBar(spec, desired)
         if ok then
             if appliedByBar[spec.number] ~= desired then
@@ -219,6 +278,7 @@ function Engine:Refresh(reason)
         end
     end
 
+    if anySelected then StartHoverTicker() else StopHoverTicker() end
     RefreshShadowDriver()
     return true
 end
