@@ -406,7 +406,7 @@ end
 -- Capture & suppress Lua error popups cleanly
 local function CaptureError(msg)
     msg = tostring(msg or "unknown error")
-    local stack = debugstack and debugstack(3, 12, 0) or ""
+    local stack = debugstack and debugstack(3, 40, 0) or ""
     for _, e in ipairs(errors) do
         if e.msg == msg then
             e.count = e.count + 1
@@ -440,7 +440,7 @@ ev:SetScript("OnEvent", function(_, event, addon, fn)
         local fnStr = tostring(fn)
         lastBlocked = string.format("%s | %s | %s (%s)", event, tostring(addon), fnStr, combat)
         if fnStr == "UNKNOWN()" or fnStr == "UNKNOWN" then
-            local ok, stack = pcall(debugstack, 2, 6, 0)
+            local ok, stack = pcall(debugstack, 2, 25, 0))
             if ok and type(stack) == "string" and stack ~= "" then
                 lastBlocked = lastBlocked .. "\nStack:\n" .. stack:gsub("\n+$", "")
             end
