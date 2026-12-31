@@ -1,13 +1,15 @@
 -- BearMinimum optional Blizzard Raid Frames grow-from-center behavior.
--- Owns only the BearMinimum setting/overlay behavior; Blizzard retains native raid-frame sizing,
--- group layout, vertical placement, and saved Edit Mode anchor data.
-
+-- Preserves the player's own Edit Mode vertical placement (top, middle, or bottom)
+-- and centers only X = 0 relative to UIParent so groups expand outward from center.
 
 local Engine = BearMinimum.RaidFramesGrowFromCenter or {}
 BearMinimum.RaidFramesGrowFromCenter = Engine
 
 local editModeOption
 local editModeHookInstalled = false
+local dialogScriptsInstalled = false
+local managerHideInstalled = false
+local saveHookInstalled = false
 local layoutHookInstalled = false
 local positionHookInstalled = false
 local masterHookInstalled = false
@@ -16,6 +18,16 @@ local combatRefreshPending = false
 local nativePoints
 local centered = false
 
+local InCombat = BM_InCombat
+
+local function IsEditModeOpen()
+    if type(BM_IsEditModeOpen) == "function" then
+        return BM_IsEditModeOpen()
+    end
+    local manager = _G.EditModeManagerFrame
+    return manager ~= nil and manager.IsShown and manager:IsShown() == true or false
+end
+
 local function GetDB()
     local root = BM_DB and BM_DB()
     if not root then return nil end
@@ -23,6 +35,9 @@ local function GetDB()
     if root.raidFrames.growFromCenter == nil then
         root.raidFrames.growFromCenter = false
     end
+    -- Clean up obsolete bottom-only fields from earlier test builds.
+    root.raidFrames.bottomOffset = nil
+    root.raidFrames.bottomOffsetVersion = nil
     return root.raidFrames
 end
 
@@ -43,7 +58,124 @@ local function IsRaidSystem(systemFrame)
     return systemFrame.system == editModeSystem.UnitFrame and systemFrame.systemIndex == unitIndices.Raid
 end
 
-local InCombat = BM_InCombat
+local function VerticalEdge(point)
+    if type(point) ~= "string" then return nil end
+    if point:find("TOP", 1, true) then return "TOP" end
+    if point:find("BOTTOM", 1, true) then return "BOTTOM" end
+    return "CENTER"
+end
+
+local function GetEditModeRaidAnchor()
+    if not (C_EditMode and type(C_EditMode.GetLayouts) == "function") then
+        return nil, nil
+    end
+    local editModeSystem = _G.Enum and _G.Enum.EditModeSystem
+    local unitIndices = _G.Enum and _G.Enum.EditModeUnitFrameSystemIndices
+    if not editModeSystem or not unitIndices then return nil, nil end
+
+    local ok, info = pcall(C_EditMode.GetLayouts)
+    if not ok or type(info) ~= "table" or type(info.layouts) ~= "table" or not info.activeLayout then
+        return nil, nil
+    end
+
+    local layoutIdx = info.activeLayout
+    local layout = info.layouts[layoutIdx] or (layoutIdx > 2 and info.layouts[layoutIdx - 2]) or nil
+    if type(layout) ~= "table" or type(layout.systems) ~= "table" then
+        return nil, nil
+    end
+
+    for _, sys in ipairs(layout.systems) do
+        if type(sys) == "table"
+            and sys.system == editModeSystem.UnitFrame
+            and sys.systemIndex == unitIndices.Raid
+            and type(sys.anchorInfo) == "table" then
+            local a = sys.anchorInfo
+            local relTo = a.relativeTo
+            local vPoint = VerticalEdge(a.point)
+            local relEdge = VerticalEdge(a.relativePoint or a.point)
+            if vPoint and vPoint == relEdge and (relTo == "UIParent" or relTo == nil) and type(a.offsetY) == "number" then
+                return vPoint, math.floor(a.offsetY + 0.5)
+            end
+        end
+    end
+    return nil, nil
+end
+
+local function ComputeFrameVerticalAnchor(frame)
+    if not frame or not UIParent then return nil, nil end
+    local frameTop = frame.GetTop and frame:GetTop()
+    local frameBottom = frame.GetBottom and frame:GetBottom()
+    local parentHeight = UIParent.GetHeight and UIParent:GetHeight()
+    local parentTop = UIParent.GetTop and UIParent:GetTop()
+    local parentBottom = UIParent.GetBottom and UIParent:GetBottom()
+    if type(frameTop) ~= "number" or type(frameBottom) ~= "number"
+        or type(parentHeight) ~= "number" or parentHeight <= 0
+        or type(parentTop) ~= "number" or type(parentBottom) ~= "number" then
+        return nil, nil
+    end
+
+    local frameScale = (frame.GetEffectiveScale and frame:GetEffectiveScale()) or 1
+    local parentScale = (UIParent.GetEffectiveScale and UIParent:GetEffectiveScale()) or 1
+    if parentScale <= 0 then parentScale = 1 end
+    local s = frameScale / parentScale
+
+    local scaledTop = frameTop * s
+    local scaledBottom = frameBottom * s
+    local scaledCenterY = (scaledTop + scaledBottom) * 0.5
+    local parentCenterY = (parentTop + parentBottom) * 0.5
+
+    local distTop = math.abs(parentTop - scaledTop)
+    local distBottom = math.abs(scaledBottom - parentBottom)
+    local distCenter = math.abs(scaledCenterY - parentCenterY)
+
+    if distBottom <= distTop and distBottom <= distCenter then
+        return "BOTTOM", math.floor((scaledBottom - parentBottom) + 0.5)
+    elseif distTop <= distCenter then
+        return "TOP", math.floor((scaledTop - parentTop) + 0.5)
+    else
+        return "CENTER", math.floor((scaledCenterY - parentCenterY) + 0.5)
+    end
+end
+
+local function SaveVerticalAnchor(frame, preferEditMode)
+    local db = GetDB()
+    if not db then return false end
+    local vPoint, offsetY
+    if preferEditMode then
+        vPoint, offsetY = GetEditModeRaidAnchor()
+    end
+    if not vPoint and frame then
+        vPoint, offsetY = ComputeFrameVerticalAnchor(frame)
+    end
+    if not vPoint or type(offsetY) ~= "number" then
+        return false
+    end
+    db.anchorPoint = vPoint
+    db.anchorOffsetY = offsetY
+    return true
+end
+
+local function ResolveTargetVerticalAnchor()
+    -- Priority 1: Blizzard's own active Edit Mode layout anchorInfo (exact user placement).
+    local emPoint, emOffsetY = GetEditModeRaidAnchor()
+    if emPoint and type(emOffsetY) == "number" then
+        local db = GetDB()
+        if db then
+            db.anchorPoint = emPoint
+            db.anchorOffsetY = emOffsetY
+        end
+        return emPoint, emOffsetY
+    end
+
+    -- Priority 2: Last saved BearMinimum vertical anchor (before Edit Mode finishes loading).
+    local db = GetDB()
+    if db and type(db.anchorPoint) == "string" and type(db.anchorOffsetY) == "number" then
+        return db.anchorPoint, db.anchorOffsetY
+    end
+
+    -- Never force BOTTOM, 0 or TOP, 0 if no placement exists yet.
+    return nil, nil
+end
 
 local function CaptureNativePoints(frame)
     if not frame or InCombat() then return false end
@@ -68,10 +200,14 @@ local function CaptureNativePoints(frame)
     return true
 end
 
-local function IsCenteredAnchor(frame)
+local function IsCenteredAnchor(frame, expectedPoint, expectedOffsetY)
     if not centered or not frame or not frame.GetPoint then return false end
-    local point, relativeTo, relativePoint, offsetX = frame:GetPoint(1)
-    return point == "TOP" and relativeTo == UIParent and relativePoint == "TOP" and offsetX == 0
+    local point, relativeTo, relativePoint, offsetX, offsetY = frame:GetPoint(1)
+    return point == expectedPoint
+        and relativeTo == UIParent
+        and relativePoint == expectedPoint
+        and offsetX == 0
+        and math.abs((tonumber(offsetY) or 0) - expectedOffsetY) < 1
 end
 
 local function RestoreNative(frame)
@@ -85,18 +221,20 @@ local function RestoreNative(frame)
 end
 
 local function ApplyCenter(frame)
-    if not frame or InCombat() then return false end
+    if not frame or InCombat() or IsEditModeOpen() then return false end
 
-    if not IsCenteredAnchor(frame) then
+    local vPoint, offsetY = ResolveTargetVerticalAnchor()
+    if not vPoint or type(offsetY) ~= "number" then
+        -- No Edit Mode / saved placement available yet; leave Blizzard's anchor alone.
+        return false
+    end
+
+    if not IsCenteredAnchor(frame, vPoint, offsetY) then
         CaptureNativePoints(frame)
     end
 
-    local frameTop = frame.GetTop and frame:GetTop()
-    local parentTop = UIParent and UIParent.GetTop and UIParent:GetTop()
-    if not frameTop or not parentTop then return false end
-
     frame:ClearAllPoints()
-    frame:SetPoint("TOP", UIParent, "TOP", 0, frameTop - parentTop)
+    frame:SetPoint(vPoint, UIParent, vPoint, 0, offsetY)
     centered = true
     return true
 end
@@ -110,6 +248,11 @@ function Engine:Refresh()
         return
     end
     combatRefreshPending = false
+
+    -- Never fight the player while dragging or adjusting layouts in Edit Mode.
+    if IsEditModeOpen() then
+        return
+    end
 
     if IsRequested() then
         ApplyCenter(frame)
@@ -136,7 +279,29 @@ local function SetGrowFromCenter(enabled)
     local db = GetDB()
     if not db then return end
     db.growFromCenter = enabled == true
+    if db.growFromCenter then
+        local frame = _G.CompactRaidFrameContainer
+        SaveVerticalAnchor(frame, true)
+    end
     Engine:Refresh()
+end
+
+local function HideOption()
+    if editModeOption then
+        editModeOption:Hide()
+    end
+end
+
+local function AnchorOption(dialog)
+    if not editModeOption then return end
+    local btnRef = dialog and dialog.Buttons and dialog.Buttons.RevertChangesButton
+    if not btnRef or not UIParent then return end
+    local rx, ry = btnRef:GetRight(), btnRef:GetBottom()
+    local bh = (btnRef:GetHeight() or 22) * 0.5
+    if type(rx) == "number" and type(ry) == "number" then
+        editModeOption:ClearAllPoints()
+        editModeOption:SetPoint("LEFT", UIParent, "BOTTOMLEFT", rx + 12, ry + bh)
+    end
 end
 
 local function EnsureOption(dialog)
@@ -148,12 +313,6 @@ local function EnsureOption(dialog)
     option:SetFrameStrata("DIALOG")
     if dialog.GetFrameLevel and option.SetFrameLevel then
         option:SetFrameLevel((dialog:GetFrameLevel() or 0) + 20)
-    end
-    local btnRef = dialog.Buttons.RevertChangesButton
-    local rx, ry = btnRef:GetRight(), btnRef:GetBottom()
-    local bh = (btnRef:GetHeight() or 22) * 0.5
-    if rx and ry then
-        option:SetPoint("LEFT", UIParent, "BOTTOMLEFT", rx + 12, ry + bh)
     end
 
     local button = CreateFrame("CheckButton", nil, option, "UICheckButtonTemplate")
@@ -171,34 +330,29 @@ local function EnsureOption(dialog)
     option.Label = label
     option:Hide()
     editModeOption = option
+    AnchorOption(dialog)
     return option
 end
 
 local function RefreshOption(dialog, systemFrame)
-    if not IsRaidSystem(systemFrame) then
-        if editModeOption then editModeOption:Hide() end
+    if not IsEditModeOpen() or not dialog or not (dialog.IsShown and dialog:IsShown()) or not IsRaidSystem(systemFrame) then
+        HideOption()
         return
     end
 
     local option = EnsureOption(dialog)
     if not option then return end
-    local btnRef = dialog and dialog.Buttons and dialog.Buttons.RevertChangesButton
-    if btnRef then
-        local rx, ry = btnRef:GetRight(), btnRef:GetBottom()
-        local bh = (btnRef:GetHeight() or 22) * 0.5
-        if rx and ry then
-            option:ClearAllPoints()
-            option:SetPoint("LEFT", UIParent, "BOTTOMLEFT", rx + 12, ry + bh)
-        end
-    end
+    AnchorOption(dialog)
     local db = GetDB()
     option.Button:SetChecked(db and db.growFromCenter == true or false)
     option:Show()
 end
 
 local function InstallHooks()
+    local dialog = _G.EditModeSystemSettingsDialog
+    local manager = _G.EditModeManagerFrame
+
     if hooksecurefunc then
-        local dialog = _G.EditModeSystemSettingsDialog
         if not editModeHookInstalled and dialog and type(dialog.AttachToSystemFrame) == "function" then
             hooksecurefunc(dialog, "AttachToSystemFrame", function(self, systemFrame)
                 RefreshOption(self, systemFrame)
@@ -217,12 +371,25 @@ local function InstallHooks()
         local managerMixin = _G.EditModeManagerFrameMixin
         if not positionHookInstalled and managerMixin and type(managerMixin.OnSystemPositionChange) == "function" then
             hooksecurefunc(managerMixin, "OnSystemPositionChange", function(_, systemFrame)
-                if not IsRaidSystem(systemFrame) or not IsRequested() or InCombat() then return end
+                if not IsRaidSystem(systemFrame) or InCombat() then return end
                 CaptureNativePoints(systemFrame)
+                if IsEditModeOpen() then
+                    SaveVerticalAnchor(systemFrame, false)
+                end
                 centered = false
-                ScheduleRefresh()
+                if not IsEditModeOpen() and IsRequested() then
+                    ScheduleRefresh()
+                end
             end)
             positionHookInstalled = true
+        end
+
+        if not saveHookInstalled and managerMixin and type(managerMixin.SaveLayouts) == "function" then
+            hooksecurefunc(managerMixin, "SaveLayouts", function()
+                SaveVerticalAnchor(_G.CompactRaidFrameContainer, true)
+                centered = false
+            end)
+            saveHookInstalled = true
         end
 
         if not masterHookInstalled and type(_G.BM_SetEnabled) == "function" then
@@ -233,9 +400,37 @@ local function InstallHooks()
         end
     end
 
-    local dialog = _G.EditModeSystemSettingsDialog
-    if editModeHookInstalled and dialog and dialog.IsShown and dialog:IsShown() and dialog.attachedToSystem then
+    if not dialogScriptsInstalled and dialog and type(dialog.HookScript) == "function" then
+        dialog:HookScript("OnHide", HideOption)
+        dialog:HookScript("OnShow", function(self)
+            if IsEditModeOpen() and self.attachedToSystem and IsRaidSystem(self.attachedToSystem) then
+                RefreshOption(self, self.attachedToSystem)
+            else
+                HideOption()
+            end
+        end)
+        dialog:HookScript("OnDragStop", function(self)
+            if editModeOption and editModeOption:IsShown() then
+                AnchorOption(self)
+            end
+        end)
+        dialogScriptsInstalled = true
+    end
+
+    if not managerHideInstalled and manager and type(manager.HookScript) == "function" then
+        manager:HookScript("OnHide", function()
+            HideOption()
+            if IsRequested() then
+                ScheduleRefresh()
+            end
+        end)
+        managerHideInstalled = true
+    end
+
+    if editModeHookInstalled and IsEditModeOpen() and dialog and dialog.IsShown and dialog:IsShown() and dialog.attachedToSystem then
         RefreshOption(dialog, dialog.attachedToSystem)
+    else
+        HideOption()
     end
 
     ScheduleRefresh()
@@ -246,6 +441,7 @@ if eventFrame then
     eventFrame:RegisterEvent("PLAYER_LOGIN")
     eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
     eventFrame:RegisterEvent("GROUP_ROSTER_UPDATE")
+    eventFrame:RegisterEvent("EDIT_MODE_LAYOUTS_UPDATED")
     eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
     eventFrame:RegisterEvent("DISPLAY_SIZE_CHANGED")
     eventFrame:RegisterEvent("UI_SCALE_CHANGED")
@@ -258,6 +454,11 @@ if eventFrame then
         end
         if event == "PLAYER_REGEN_ENABLED" then
             if combatRefreshPending then combatRefreshPending = false end
+            ScheduleRefresh()
+            return
+        end
+        if event == "EDIT_MODE_LAYOUTS_UPDATED" then
+            centered = false
             ScheduleRefresh()
             return
         end

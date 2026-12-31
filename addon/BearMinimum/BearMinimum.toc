@@ -12,9 +12,9 @@
 
 ## X-License: All Rights Reserved
 
-## Version: 12.1.7.1.26
+## Version: 12.1.7.2.0
 
-## SavedVariables: BearMinimumDB
+## SavedVariables: BearMinimumDB, BearMinimumSettingsDB, BearMinimumDiagDB, BearMinimumCraftDB
 
 
 

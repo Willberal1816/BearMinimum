@@ -1,10 +1,17 @@
 -- SetupSync.lua: native BearMinimum spec setup copier + account baseline sync.
--- Stores account baseline directly in BearMinimumDB Lua tables (zero polling, zero file locks).
+-- Stores account baseline and spec setups in BearMinimumSettingsDB (tiny, always readable).
 
 local BM = BearMinimum or {}
 BearMinimum = BM
 
 local MAX_ACTION_SLOT = 180
+local ACCOUNT_BINDING_SET = 1
+
+local EXCLUDED_CVARS = {
+    closedInfoFrames = true,
+    cameraSavedPitch = true,
+}
+
 local ACCOUNT_BASELINE_CVARS = {
     "whisperMode",
     "combinedBags",
@@ -12,13 +19,13 @@ local ACCOUNT_BASELINE_CVARS = {
     "damageMeterResetOnNewInstance",
     "autoLootDefault",
     "cameraDistanceMaxZoomFactor",
+    "cameraSavedDistance",
     "cameraSmoothStyle",
     "enableLootToasts",
     "enableCollectionToasts",
     "enableLearnedRecipeToasts",
     "showToastWindow",
     "showTutorials",
-    "closedInfoFrames",
     "showTargetOfTarget",
     "cooldownViewerEnabled",
     "AutoPushSpellToActionBar",
@@ -27,6 +34,11 @@ local ACCOUNT_BASELINE_CVARS = {
     "nameplateShowAll",
     "nameplateShowOnlyNameForFriendlyPlayerUnits",
     "nameplateUseClassColorForFriendlyPlayerUnitNames",
+    "nameplateShowEnemyGuardians",
+    "nameplateShowEnemyMinions",
+    "nameplateShowEnemyPets",
+    "nameplateShowEnemyTotems",
+    "nameplateStackingTypes",
     "SoftTargetInteract",
     "autoInteract",
     "deselectOnClick",
@@ -50,20 +62,101 @@ local ACCOUNT_BASELINE_CVARS = {
     "blockTrades",
     "blockChannelInvites",
     "enableMultiActionBars",
+    "raidFramesDisplayClassColor",
+    "raidFramesHealthText",
     "raidFramesDisplayPowerBars",
     "pvpFramesDisplayClassColor",
     "pvpFramesHealthText",
     "pvpFramesDisplayPowerBars",
+    "useUiScale",
+    "uiScale",
+    "autoClearAFK",
+    "autoDismountFlying",
+    "timeMgrUseLocalTime",
+    "spellBookMinimize",
+    "AllowDangerousScripts",
+    "VoiceCommunicationMode",
 }
 
+local function DeepCopy(src)
+    if type(src) ~= "table" then return src end
+    local copy = {}
+    for k, v in pairs(src) do
+        if type(v) == "table" then
+            copy[k] = DeepCopy(v)
+        else
+            copy[k] = v
+        end
+    end
+    return copy
+end
+
+local function FillMissing(src, dst)
+    if type(src) ~= "table" or type(dst) ~= "table" then return end
+    for k, v in pairs(src) do
+        if type(v) == "table" then
+            if type(dst[k]) ~= "table" then
+                dst[k] = DeepCopy(v)
+            else
+                FillMissing(v, dst[k])
+            end
+        elseif dst[k] == nil then
+            dst[k] = v
+        end
+    end
+end
+
+local function TablesEqual(a, b)
+    if a == b then return true end
+    if type(a) == "number" and type(b) == "number" then
+        return math.abs(a - b) < 0.01
+    end
+    if type(a) ~= "table" or type(b) ~= "table" then return false end
+    for k, v in pairs(a) do
+        if not TablesEqual(v, b[k]) then return false end
+    end
+    for k in pairs(b) do
+        if a[k] == nil then return false end
+    end
+    return true
+end
+
+local function MigrateLegacySettingsOnce()
+    if type(BearMinimumSettingsDB) ~= "table" then BearMinimumSettingsDB = {} end
+    if type(BearMinimumSettingsDB.setupSync) ~= "table" then BearMinimumSettingsDB.setupSync = {} end
+    if BearMinimumSettingsDB.setupSync.migratedFromLegacyDB == true then return end
+
+    if type(BearMinimumDB) == "table" then
+        if type(BearMinimumDB.setupSync) == "table" then
+            FillMissing(BearMinimumDB.setupSync, BearMinimumSettingsDB.setupSync)
+        end
+        local legacyTools = type(BearMinimumDB.tools) == "table" and BearMinimumDB.tools.BearMinimum
+        if type(legacyTools) == "table" then
+            if type(legacyTools.assistedCombatViewer) == "table" and type(BearMinimumSettingsDB.assistedCombatViewer) ~= "table" then
+                BearMinimumSettingsDB.assistedCombatViewer = DeepCopy(legacyTools.assistedCombatViewer)
+            end
+            if type(legacyTools.actionBars) == "table" and type(legacyTools.actionBars.hiddenBars) == "table" then
+                if type(BearMinimumSettingsDB.actionBars) ~= "table" then BearMinimumSettingsDB.actionBars = {} end
+                if type(BearMinimumSettingsDB.actionBars.hiddenBars) ~= "table" then
+                    BearMinimumSettingsDB.actionBars.hiddenBars = DeepCopy(legacyTools.actionBars.hiddenBars)
+                end
+            end
+        end
+    end
+
+    BearMinimumSettingsDB.setupSync.migratedFromLegacyDB = true
+end
+
 local function DB()
-    if type(BearMinimumDB) ~= "table" then BearMinimumDB = {} end
-    if type(BearMinimumDB.setupSync) ~= "table" then BearMinimumDB.setupSync = {} end
-    if type(BearMinimumDB.setupSync.specs) ~= "table" then BearMinimumDB.setupSync.specs = {} end
-    return BearMinimumDB.setupSync
+    if type(BearMinimumSettingsDB) ~= "table" then BearMinimumSettingsDB = {} end
+    if type(BearMinimumSettingsDB.setupSync) ~= "table" then BearMinimumSettingsDB.setupSync = {} end
+    MigrateLegacySettingsOnce()
+    if type(BearMinimumSettingsDB.setupSync.specs) ~= "table" then BearMinimumSettingsDB.setupSync.specs = {} end
+    return BearMinimumSettingsDB.setupSync
 end
 
 local function Safe()
+    if type(BM_InCombat) == "function" then return not BM_InCombat() end
     return not (InCombatLockdown and InCombatLockdown())
 end
 
@@ -90,21 +183,25 @@ local function GetCVarValue(name)
 end
 
 local function SetCVarValue(name, val)
-    if val == nil then return false end
+    if val == nil then return false, "nil value" end
+    local strVal = tostring(val)
     if C_CVar and type(C_CVar.SetCVar) == "function" then
-        local ok = pcall(C_CVar.SetCVar, name, tostring(val))
-        return ok
+        local ok, err = pcall(C_CVar.SetCVar, name, strVal)
+        if not ok then return false, tostring(err) end
+        return true
     elseif type(SetCVar) == "function" then
-        local ok = pcall(SetCVar, name, tostring(val))
-        return ok
+        local ok, err = pcall(SetCVar, name, strVal)
+        if not ok then return false, tostring(err) end
+        return true
     end
-    return false
+    return false, "SetCVar unavailable"
 end
 
 local function IsCombatLogHidden()
     if not ChatFrame2 then return false end
-    if ChatFrame2.isDocked then return false end
-    return true
+    local isDocked = ChatFrame2.isDocked == true
+    local isShown = (ChatFrame2.IsShown and ChatFrame2:IsShown()) == true
+    return (not isDocked) and (not isShown)
 end
 
 local function HideCombatLog()
@@ -125,17 +222,156 @@ local function HideCombatLog()
     return changed
 end
 
-local CaptureBindings, ApplyBindings
+local function GetEditModeLayoutInfo()
+    if not (C_EditMode and type(C_EditMode.GetLayouts) == "function") then
+        return nil, nil, nil
+    end
+    local ok, info = pcall(C_EditMode.GetLayouts)
+    if not ok or type(info) ~= "table" then
+        return nil, nil, nil
+    end
+    local activeIdx = info.activeLayout
+    local activeName = nil
+    local layouts = info.layouts
+    if type(layouts) == "table" and activeIdx then
+        if activeIdx == 1 then
+            activeName = "Modern"
+        elseif activeIdx == 2 then
+            activeName = "Classic"
+        else
+            local custom = layouts[activeIdx - 2] or layouts[activeIdx]
+            if type(custom) == "table" and type(custom.layoutName) == "string" then
+                activeName = custom.layoutName
+            end
+        end
+    end
+    return activeIdx, activeName, layouts
+end
+
+local function ResolveEditModeLayoutIndex(targetName, targetIdx, layouts)
+    if type(targetName) == "string" and targetName ~= "" then
+        if targetName == "Modern" then return 1 end
+        if targetName == "Classic" then return 2 end
+        if type(layouts) == "table" then
+            for i, entry in ipairs(layouts) do
+                if type(entry) == "table" and entry.layoutName == targetName then
+                    -- Retail custom layouts start after presets 1 (Modern) and 2 (Classic).
+                    return i + 2
+                end
+            end
+        end
+    end
+    return tonumber(targetIdx)
+end
+
+local function CaptureBearMinimumUI()
+    local root = BM_DB and BM_DB()
+    if type(root) ~= "table" then return nil end
+    local ui = {}
+    if type(root.assistedCombatViewer) == "table" then
+        ui.assistedCombatViewer = DeepCopy(root.assistedCombatViewer)
+    end
+    if type(root.actionBars) == "table" and type(root.actionBars.hiddenBars) == "table" then
+        local hidden = {}
+        for number = 1, 8 do
+            hidden[number] = root.actionBars.hiddenBars[number] == true
+        end
+        ui.hiddenBars = hidden
+    end
+    if next(ui) == nil then return nil end
+    return ui
+end
+
+local function RestoreViewerGeometryIfShown(viewerDB)
+    local viewer = _G.BearMinimumAssistedCombatViewer
+    if not viewer or type(viewerDB) ~= "table" or not UIParent then return end
+    if viewerDB.persistViewerSaved ~= true then return end
+    local point = viewerDB.persistViewerPoint
+    local x = tonumber(viewerDB.persistViewerX)
+    local y = tonumber(viewerDB.persistViewerY)
+    if type(point) ~= "string" or type(x) ~= "number" or type(y) ~= "number" then return end
+    local scale = tonumber(viewerDB.scale) or 1
+    if scale < 0.50 then scale = 0.50 elseif scale > 2.00 then scale = 2.00 end
+    viewer:SetScale(scale)
+    viewer:ClearAllPoints()
+    viewer:SetPoint(point, UIParent, point, x / scale, y / scale)
+end
+
+local function ApplyBearMinimumUI(ui)
+    if type(ui) ~= "table" then return 0 end
+    local root = BM_DB and BM_DB()
+    if type(root) ~= "table" then return 0 end
+    local changed = 0
+
+    if type(ui.assistedCombatViewer) == "table" then
+        if not TablesEqual(root.assistedCombatViewer, ui.assistedCombatViewer) then
+            root.assistedCombatViewer = DeepCopy(ui.assistedCombatViewer)
+            BearMinimumSettingsDB.assistedCombatViewer = DeepCopy(ui.assistedCombatViewer)
+            if Safe() then
+                RestoreViewerGeometryIfShown(root.assistedCombatViewer)
+            end
+            changed = changed + 1
+        end
+    end
+
+    if type(ui.hiddenBars) == "table" then
+        root.actionBars = type(root.actionBars) == "table" and root.actionBars or {}
+        root.actionBars.hiddenBars = type(root.actionBars.hiddenBars) == "table" and root.actionBars.hiddenBars or {}
+        local barChanged = false
+        for number = 1, 8 do
+            local desired = ui.hiddenBars[number] == true
+            if (root.actionBars.hiddenBars[number] == true) ~= desired then
+                root.actionBars.hiddenBars[number] = desired
+                barChanged = true
+            end
+        end
+        if barChanged then
+            BearMinimumSettingsDB.actionBars = type(BearMinimumSettingsDB.actionBars) == "table" and BearMinimumSettingsDB.actionBars or {}
+            BearMinimumSettingsDB.actionBars.hiddenBars = DeepCopy(root.actionBars.hiddenBars)
+            changed = changed + 1
+        end
+    end
+
+    return changed
+end
+
+local function DiffBearMinimumUI(ui)
+    if type(ui) ~= "table" then return {} end
+    local root = BM_DB and BM_DB()
+    if type(root) ~= "table" then return {} end
+    local diffs = {}
+    if type(ui.assistedCombatViewer) == "table" and not TablesEqual(root.assistedCombatViewer, ui.assistedCombatViewer) then
+        diffs[#diffs + 1] = "assistedCombatViewer"
+    end
+    if type(ui.hiddenBars) == "table" then
+        local curBars = type(root.actionBars) == "table" and root.actionBars.hiddenBars or {}
+        for number = 1, 8 do
+            if ((curBars and curBars[number]) == true) ~= (ui.hiddenBars[number] == true) then
+                diffs[#diffs + 1] = "actionBars.hiddenBars"
+                break
+            end
+        end
+    end
+    return diffs
+end
+
+local CaptureBindings, ApplyBindings, CountBindingDiffs
+
+local ev = CreateFrame("Frame")
+local pendingBaselineApply = false
+local pendingEditModeApply = false
 
 function BM.SaveAccountBaseline()
     local db = DB()
     local cvars = {}
     local count = 0
     for _, name in ipairs(ACCOUNT_BASELINE_CVARS) do
-        local val = GetCVarValue(name)
-        if val ~= nil then
-            cvars[name] = tostring(val)
-            count = count + 1
+        if not EXCLUDED_CVARS[name] then
+            local val = GetCVarValue(name)
+            if val ~= nil then
+                cvars[name] = tostring(val)
+                count = count + 1
+            end
         end
     end
     local binds, bindCount = CaptureBindings()
@@ -143,6 +379,18 @@ function BM.SaveAccountBaseline()
     if prevCount > 0 and bindCount < (prevCount - 20) then
         Msg("WARNING: keybind count dropped from " .. prevCount .. " to " .. bindCount .. ". Verify bindings before relogging other alts.")
     end
+    local editIdx, editName = GetEditModeLayoutInfo()
+    local bmUI = CaptureBearMinimumUI()
+    if bmUI then
+        if bmUI.assistedCombatViewer then
+            BearMinimumSettingsDB.assistedCombatViewer = DeepCopy(bmUI.assistedCombatViewer)
+        end
+        if bmUI.hiddenBars then
+            BearMinimumSettingsDB.actionBars = type(BearMinimumSettingsDB.actionBars) == "table" and BearMinimumSettingsDB.actionBars or {}
+            BearMinimumSettingsDB.actionBars.hiddenBars = DeepCopy(bmUI.hiddenBars)
+        end
+    end
+
     db.baseline = {
         savedBy = (UnitName and UnitName("player")) or "Unknown",
         savedAt = time and time() or 0,
@@ -150,18 +398,20 @@ function BM.SaveAccountBaseline()
         hideCombatLog = IsCombatLogHidden(),
         binds = binds,
         bindCount = bindCount,
-        editModeLayout = (C_EditMode and type(C_EditMode.GetLayouts) == "function") and (function()
-            local ok, info = pcall(C_EditMode.GetLayouts)
-            return ok and info and info.activeLayout or nil
-        end)() or nil,
+        editModeLayout = editIdx,
+        editModeLayoutName = editName,
+        bmUI = bmUI,
     }
-    Msg("Saved Account Baseline from " .. db.baseline.savedBy .. " (" .. count .. " CVars, " .. bindCount .. " binds, hideCombatLog=" .. tostring(db.baseline.hideCombatLog) .. ").")
+    local layoutLabel = editName or tostring(editIdx or "none")
+    Msg("Saved Account Baseline from " .. db.baseline.savedBy .. " (" .. count .. " CVars, " .. bindCount .. " binds, layout=" .. layoutLabel .. ", hideCombatLog=" .. tostring(db.baseline.hideCombatLog) .. ").")
     return true
 end
 
 function BM.ApplyAccountBaseline(silent)
     if not Safe() then
-        if not silent then Msg("Cannot apply Account Baseline in combat.") end
+        pendingBaselineApply = true
+        ev:RegisterEvent("PLAYER_REGEN_ENABLED")
+        if not silent then Msg("In combat; Account Baseline queued to apply when combat ends.") end
         return false
     end
     local db = DB()
@@ -170,42 +420,75 @@ function BM.ApplyAccountBaseline(silent)
 
     local fixed = 0
     local sample = {}
+    local errors = {}
+    local skippedNil = 0
     local function note(label)
         fixed = fixed + 1
         if #sample < 8 then sample[#sample + 1] = label end
     end
+
     for name, target in pairs(b.cvars) do
-        local cur = GetCVarValue(name)
-        local shouldSet = cur ~= nil and tostring(cur) ~= tostring(target)
-        if shouldSet then
-            if SetCVarValue(name, target) then
-                if name == "closedInfoFrames" then
-                    note(name)
-                else
+        if not EXCLUDED_CVARS[name] then
+            local cur = GetCVarValue(name)
+            if cur == nil then
+                skippedNil = skippedNil + 1
+            elseif tostring(cur) ~= tostring(target) then
+                local ok, err = SetCVarValue(name, target)
+                if ok then
                     note(name .. "(" .. tostring(cur) .. "->" .. tostring(target) .. ")")
+                else
+                    errors[#errors + 1] = name .. "(" .. tostring(err or "failed") .. ")"
                 end
             end
         end
     end
+
     if b.hideCombatLog and HideCombatLog() then
         note("hideCombatLog")
     end
+
     if type(b.binds) == "table" then
-        local bf = ApplyBindings(b.binds)
-        for _ = 1, bf do fixed = fixed + 1 end
+        local bf, bindErrs = ApplyBindings(b.binds, true)
+        fixed = fixed + bf
         if bf > 0 and #sample < 8 then sample[#sample + 1] = "binds(" .. bf .. ")" end
+        for _, e in ipairs(bindErrs) do errors[#errors + 1] = e end
     end
-    if b.editModeLayout and C_EditMode and type(C_EditMode.GetLayouts) == "function" and type(C_EditMode.SetActiveLayout) == "function" then
-        local ok, info = pcall(C_EditMode.GetLayouts)
-        if ok and info and info.activeLayout ~= b.editModeLayout then
-            if pcall(C_EditMode.SetActiveLayout, b.editModeLayout) then
-                note("editModeLayout")
+
+    if (b.editModeLayoutName or b.editModeLayout) and C_EditMode and type(C_EditMode.GetLayouts) == "function" and type(C_EditMode.SetActiveLayout) == "function" then
+        local activeIdx, activeName, layouts = GetEditModeLayoutInfo()
+        if not activeIdx or not layouts then
+            pendingEditModeApply = true
+            ev:RegisterEvent("EDIT_MODE_LAYOUTS_UPDATED")
+        else
+            local targetIdx = ResolveEditModeLayoutIndex(b.editModeLayoutName, b.editModeLayout, layouts)
+            local alreadyMatches = (b.editModeLayoutName and activeName == b.editModeLayoutName) or (targetIdx and activeIdx == targetIdx)
+            if targetIdx and not alreadyMatches then
+                local ok, err = pcall(C_EditMode.SetActiveLayout, targetIdx)
+                if ok then
+                    note("editModeLayout(" .. tostring(b.editModeLayoutName or targetIdx) .. ")")
+                else
+                    errors[#errors + 1] = "editModeLayout(" .. tostring(err or "failed") .. ")"
+                end
             end
         end
     end
-    if not silent or fixed > 0 then
+
+    if type(b.bmUI) == "table" then
+        local uiChanged = ApplyBearMinimumUI(b.bmUI)
+        if uiChanged > 0 then
+            note("bmUI(" .. uiChanged .. ")")
+        end
+    end
+
+    if not silent then
         local extra = (#sample > 0) and (": " .. table.concat(sample, ", ")) or ""
         Msg("Account Baseline synced (" .. fixed .. " drifted setting" .. (fixed == 1 and "" or "s") .. " fixed)" .. extra)
+        if skippedNil > 0 then
+            Msg("Skipped " .. skippedNil .. " unavailable CVar" .. (skippedNil == 1 and "" or "s") .. " (returned nil).")
+        end
+    end
+    if #errors > 0 then
+        Msg("Baseline errors: " .. table.concat(errors, ", "))
     end
     return true
 end
@@ -218,16 +501,16 @@ function BM.PreviewAccountBaseline()
         return
     end
     local diffs = {}
+    local skippedNil = 0
     local function note(label)
         diffs[#diffs + 1] = label
     end
     for name, target in pairs(b.cvars) do
-        local cur = GetCVarValue(name)
-        local wouldSet = cur ~= nil and tostring(cur) ~= tostring(target)
-        if wouldSet then
-            if name == "closedInfoFrames" then
-                note(name)
-            else
+        if not EXCLUDED_CVARS[name] then
+            local cur = GetCVarValue(name)
+            if cur == nil then
+                skippedNil = skippedNil + 1
+            elseif tostring(cur) ~= tostring(target) then
                 note(name .. "(" .. tostring(cur) .. "->" .. tostring(target) .. ")")
             end
         end
@@ -235,26 +518,29 @@ function BM.PreviewAccountBaseline()
     if b.hideCombatLog and not IsCombatLogHidden() then
         note("hideCombatLog")
     end
-    if type(b.binds) == "table" and GetBindingAction then
-        local bdiff = 0
-        for key, cmd in pairs(b.binds) do
-            if type(key) == "string" and type(cmd) == "string" and not cmd:match("^HOUSING_") then
-                local cur = GetBindingAction(key)
-                if cur ~= cmd then
-                    bdiff = bdiff + 1
-                end
+    if type(b.binds) == "table" then
+        local bdiff, staleCount = CountBindingDiffs(b.binds)
+        if bdiff > 0 or staleCount > 0 then
+            note("binds(" .. bdiff .. " set, " .. staleCount .. " clear)")
+        end
+    end
+    if b.editModeLayoutName or b.editModeLayout then
+        local activeIdx, activeName, layouts = GetEditModeLayoutInfo()
+        if activeIdx and layouts then
+            local targetIdx = ResolveEditModeLayoutIndex(b.editModeLayoutName, b.editModeLayout, layouts)
+            local alreadyMatches = (b.editModeLayoutName and activeName == b.editModeLayoutName) or (targetIdx and activeIdx == targetIdx)
+            if targetIdx and not alreadyMatches then
+                note("editModeLayout(" .. tostring(activeName or activeIdx) .. "->" .. tostring(b.editModeLayoutName or targetIdx) .. ")")
             end
         end
-        if bdiff > 0 then note("binds(" .. bdiff .. ")") end
     end
-    if b.editModeLayout and C_EditMode and type(C_EditMode.GetLayouts) == "function" then
-        local ok, info = pcall(C_EditMode.GetLayouts)
-        if ok and info and info.activeLayout ~= b.editModeLayout then
-            note("editModeLayout(" .. tostring(info.activeLayout) .. "->" .. tostring(b.editModeLayout) .. ")")
+    if type(b.bmUI) == "table" then
+        for _, label in ipairs(DiffBearMinimumUI(b.bmUI)) do
+            note(label)
         end
     end
     if #diffs == 0 then
-        Msg("Account Baseline diff: 0 drifted settings (clean).")
+        Msg("Account Baseline diff: 0 drifted settings (clean)." .. (skippedNil > 0 and (" (" .. skippedNil .. " nil CVars skipped)") or ""))
     else
         local shown = {}
         for i = 1, math.min(#diffs, 12) do shown[i] = diffs[i] end
@@ -263,7 +549,7 @@ function BM.PreviewAccountBaseline()
     end
 end
 
--- === Native Spec Setup (Talents + Macros + Action Bars + Keybinds) ===
+-- === Native Spec Setup (Manual Only: Talents + Macros + Action Bars + Keybinds) ===
 
 local function CaptureMacros()
     local list = {}
@@ -318,6 +604,30 @@ CaptureBindings = function()
         end
     end
     return binds, count
+end
+
+CountBindingDiffs = function(binds)
+    local toSet, toClear = 0, 0
+    if type(binds) ~= "table" then return 0, 0 end
+    if type(GetBindingAction) == "function" then
+        for key, cmd in pairs(binds) do
+            if type(key) == "string" and type(cmd) == "string" and not cmd:match("^HOUSING_") then
+                if GetBindingAction(key) ~= cmd then
+                    toSet = toSet + 1
+                end
+            end
+        end
+    end
+    if type(GetNumBindings) == "function" and type(GetBinding) == "function" then
+        for i = 1, GetNumBindings() do
+            local cmd, _, k1, k2 = GetBinding(i)
+            if cmd and cmd ~= "" and not cmd:match("^HOUSING_") then
+                if k1 and binds[k1] == nil then toClear = toClear + 1 end
+                if k2 and binds[k2] == nil then toClear = toClear + 1 end
+            end
+        end
+    end
+    return toSet, toClear
 end
 
 local function CaptureTalents(specID)
@@ -407,23 +717,65 @@ local function ApplyActionBars(slots)
     return placed
 end
 
-ApplyBindings = function(binds)
-    if type(binds) ~= "table" or type(SetBinding) ~= "function" then return 0 end
+ApplyBindings = function(binds, enforceAccountSet)
+    if type(binds) ~= "table" or type(SetBinding) ~= "function" then return 0, {} end
     local changed = 0
+    local errors = {}
+
+    if enforceAccountSet and type(GetCurrentBindingSet) == "function" and type(LoadBindings) == "function" then
+        local okSet, curSet = pcall(GetCurrentBindingSet)
+        if okSet and curSet ~= ACCOUNT_BINDING_SET then
+            local okLoad, errLoad = pcall(LoadBindings, ACCOUNT_BINDING_SET)
+            if not okLoad then
+                errors[#errors + 1] = "LoadBindings(1): " .. tostring(errLoad)
+            end
+        end
+    end
+
+    -- Clear stale extra bindings not present in the baseline (skip HOUSING_*).
+    if type(GetNumBindings) == "function" and type(GetBinding) == "function" then
+        local staleKeys = {}
+        for i = 1, GetNumBindings() do
+            local cmd, _, k1, k2 = GetBinding(i)
+            if cmd and cmd ~= "" and not cmd:match("^HOUSING_") then
+                if k1 and binds[k1] == nil then staleKeys[#staleKeys + 1] = k1 end
+                if k2 and binds[k2] == nil then staleKeys[#staleKeys + 1] = k2 end
+            end
+        end
+        for _, key in ipairs(staleKeys) do
+            local ok, res = pcall(SetBinding, key)
+            if ok and res ~= false then
+                changed = changed + 1
+            else
+                errors[#errors + 1] = "unbind(" .. tostring(key) .. ")"
+            end
+        end
+    end
+
+    -- Apply desired bindings from baseline (skip HOUSING_*).
     for key, cmd in pairs(binds) do
         if type(key) == "string" and type(cmd) == "string" and not cmd:match("^HOUSING_") then
             local cur = GetBindingAction and GetBindingAction(key)
             if cur ~= cmd then
-                if pcall(SetBinding, key, cmd) then
+                local ok, res = pcall(SetBinding, key, cmd)
+                if ok and res ~= false then
                     changed = changed + 1
+                else
+                    errors[#errors + 1] = "bind(" .. tostring(key) .. ")"
                 end
             end
         end
     end
-    if changed > 0 and type(SaveBindings) == "function" and type(GetCurrentBindingSet) == "function" then
-        pcall(SaveBindings, GetCurrentBindingSet())
+
+    if changed > 0 and type(SaveBindings) == "function" then
+        local targetSet = enforceAccountSet and ACCOUNT_BINDING_SET or (type(GetCurrentBindingSet) == "function" and GetCurrentBindingSet() or ACCOUNT_BINDING_SET)
+        local okSave, errSave = pcall(SaveBindings, targetSet)
+        if not okSave then
+            errors[#errors + 1] = "SaveBindings(" .. tostring(targetSet) .. "): " .. tostring(errSave)
+        end
     end
-    return changed
+
+    return changed, errors
 end
 
 local function ApplyTalents(specID, talents)
@@ -505,10 +857,13 @@ function BM.ApplySpecSetup()
 
     local m = ApplyMacros(setup.macros)
     local b = ApplyActionBars(setup.bars)
-    local k = ApplyBindings(setup.binds)
+    local k, kErrs = ApplyBindings(setup.binds, false)
     local t = ApplyTalents(specID, setup.talents)
     Msg(string.format("Applied %s (from %s): %d bars, %d macros updated, %d binds, %d loadouts added.",
         specName, tostring(setup.sourceChar or "saved"), b, m, k, t))
+    if #kErrs > 0 then
+        Msg("Spec binding errors: " .. table.concat(kErrs, ", "))
+    end
 end
 
 -- === Talents Frame UI Buttons (Taint-Safe UIParent Owned) ===
@@ -549,7 +904,7 @@ local function AttachButtons()
     sBtn:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:AddLine("BearMinimum: Save Spec Setup")
-        GameTooltip:AddLine("Saves action bars, macros, keybinds, and talent loadouts natively into BearMinimumDB.", 1, 1, 1, true)
+        GameTooltip:AddLine("Saves action bars, macros, keybinds, and talent loadouts natively into BearMinimumSettingsDB.", 1, 1, 1, true)
         local specID = GetCurrentSpecInfo()
         if specID then GameTooltip:AddLine(FormatSummary(specID), 0.4, 1, 0.4, true) end
         GameTooltip:Show()
@@ -588,7 +943,7 @@ local function AttachButtons()
     bBtn:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:AddLine("BearMinimum: Save Account Baseline")
-        GameTooltip:AddLine("Snapshots live UI/gameplay CVars (including defaults like whisperMode), Combat Log state, and all keybinds to auto-sync across all alts at login.", 1, 1, 1, true)
+        GameTooltip:AddLine("Snapshots account CVars, Combat Log state, Edit Mode layout, account keybinds, and BearMinimum HUD/bar settings into BearMinimumSettingsDB.", 1, 1, 1, true)
         GameTooltip:AddLine("Left-click: Save baseline  |  Right-click: Preview drift.", 0.4, 1, 0.4, true)
         GameTooltip:Show()
     end)
@@ -645,7 +1000,6 @@ local function HookTalents()
     end
 end
 
-local ev = CreateFrame("Frame")
 ev:RegisterEvent("PLAYER_ENTERING_WORLD")
 ev:RegisterEvent("ADDON_LOADED")
 ev:SetScript("OnEvent", function(_, event, arg1, arg2)
@@ -654,10 +1008,41 @@ ev:SetScript("OnEvent", function(_, event, arg1, arg2)
         if arg1 or arg2 then
             if C_Timer and C_Timer.After then
                 C_Timer.After(1.5, function()
-                    if Safe() then BM.ApplyAccountBaseline(true) end
+                    if Safe() then
+                        BM.ApplyAccountBaseline(true)
+                    else
+                        pendingBaselineApply = true
+                        ev:RegisterEvent("PLAYER_REGEN_ENABLED")
+                    end
                 end)
             elseif Safe() then
                 BM.ApplyAccountBaseline(true)
+            else
+                pendingBaselineApply = true
+                ev:RegisterEvent("PLAYER_REGEN_ENABLED")
+            end
+        end
+    elseif event == "PLAYER_REGEN_ENABLED" then
+        if pendingBaselineApply then
+            pendingBaselineApply = false
+            ev:UnregisterEvent("PLAYER_REGEN_ENABLED")
+            BM.ApplyAccountBaseline(true)
+        end
+    elseif event == "EDIT_MODE_LAYOUTS_UPDATED" then
+        if pendingEditModeApply and Safe() then
+            pendingEditModeApply = false
+            ev:UnregisterEvent("EDIT_MODE_LAYOUTS_UPDATED")
+            local b = DB().baseline
+            if b and (b.editModeLayoutName or b.editModeLayout) and C_EditMode and type(C_EditMode.SetActiveLayout) == "function" then
+                local activeIdx, activeName, layouts = GetEditModeLayoutInfo()
+                local targetIdx = ResolveEditModeLayoutIndex(b.editModeLayoutName, b.editModeLayout, layouts)
+                local alreadyMatches = (b.editModeLayoutName and activeName == b.editModeLayoutName) or (targetIdx and activeIdx == targetIdx)
+                if targetIdx and not alreadyMatches then
+                    local ok, err = pcall(C_EditMode.SetActiveLayout, targetIdx)
+                    if not ok then
+                        Msg("Baseline error: editModeLayout(" .. tostring(err or "failed") .. ")")
+                    end
+                end
             end
         end
     elseif event == "ADDON_LOADED" and arg1 == "Blizzard_PlayerSpells" then

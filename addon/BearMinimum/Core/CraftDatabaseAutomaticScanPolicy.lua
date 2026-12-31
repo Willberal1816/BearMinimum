@@ -2,24 +2,25 @@ BearMinimum.CraftDatabase = BearMinimum.CraftDatabase or {}
 
 -- Durable CraftDatabase runtime policy.
 -- 1. Full profession scans are reserved for the actual crafting recipe view.
--- 2. Persisted indexes are reused across normal login/world transitions while
---    still receiving one bounded repair when the CraftDatabase schema changes.
+-- 2. Runtime indexes live in memory (rebuilt from BearMinimumCraftDB.characters),
+--    so login/world events avoid redundant full rebuilds unless schema changed.
 
 local scheduleToken = 0
 
 local Now = BM_Now
 
 local function CraftDatabaseDB()
-    BearMinimumDB.craft = BearMinimumDB.craft or {}
-    BearMinimumDB.craft.CraftDatabase = BearMinimumDB.craft.CraftDatabase or {}
-    return BearMinimumDB.craft.CraftDatabase
+    if type(BearMinimumCraftDB) ~= "table" then
+        BearMinimumCraftDB = {}
+    end
+    return BearMinimumCraftDB
 end
 
-local function IndexTablesExist(db)
-    return type(db) == "table"
-        and type(db.recipeIndex) == "table"
-        and type(db.itemIndex) == "table"
-        and type(db.itemNameIndex) == "table"
+local function RuntimeIndexesReady(db)
+    if type(db) ~= "table" or type(db.characters) ~= "table" then
+        return false
+    end
+    return tonumber(db.lastIndexRebuild or 0) > 0
 end
 
 local function EnsurePersistedIndexSchema()
@@ -28,16 +29,14 @@ local function EnsurePersistedIndexSchema()
     if currentSchema <= 0 then return false end
 
     local storedSchema = tonumber(db.persistedIndexSchemaVersion or 0) or 0
-    if storedSchema == currentSchema and IndexTablesExist(db) then
+    if storedSchema == currentSchema and RuntimeIndexesReady(db) then
         return true
     end
 
-    -- Adopt already-persisted indexes without forcing another account-wide
-    -- rebuild merely because the marker itself was introduced later.
-    if storedSchema <= 0 and IndexTablesExist(db) then
+    if storedSchema <= 0 and RuntimeIndexesReady(db) then
         db.persistedIndexSchemaVersion = currentSchema
         db.persistedIndexSchemaUpdatedAt = Now()
-        db.persistedIndexSchemaReason = "initial persisted-index adoption"
+        db.persistedIndexSchemaReason = "initial runtime-index adoption"
         return true
     end
 
@@ -55,11 +54,8 @@ end
 local function SuppressRedundantAutomaticIndexRebuild(reason)
     if not EnsurePersistedIndexSchema() then return end
     local db = CraftDatabaseDB()
-    -- CraftDatabase's bounded delayed callback checks this timestamp before
-    -- rebuilding. Updating it only at the events that schedule that callback
-    -- prevents redundant account-wide work without polling or another timer.
     db.lastAutomaticIndexRebuild = Now()
-    db.lastAutomaticIndexRebuildReason = "persisted index current: " .. tostring(reason or "event")
+    db.lastAutomaticIndexRebuildReason = "runtime index current: " .. tostring(reason or "event")
 end
 
 local function IsCraftingRecipeViewVisible()

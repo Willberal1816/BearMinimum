@@ -1,6 +1,23 @@
 BearMinimum.CraftDatabase = BearMinimum.CraftDatabase or {}
-BearMinimumDB.craft = BearMinimumDB.craft or {}
-BearMinimumDB.craft.CraftDatabase = BearMinimumDB.craft.CraftDatabase or {}
+
+local runtimeIndexes = {
+    recipeIndex = {},
+    itemIndex = {},
+    itemNameIndex = {},
+}
+
+local function DeepCopyValue(src)
+    if type(src) ~= "table" then return src end
+    local copy = {}
+    for k, v in pairs(src) do
+        if type(v) == "table" then
+            copy[k] = DeepCopyValue(v)
+        else
+            copy[k] = v
+        end
+    end
+    return copy
+end
 
 local CSCD = BearMinimum.CraftDatabase
 
@@ -97,9 +114,6 @@ end
 local defaults = {
     version = DB_VERSION,
     characters = {},
-    recipeIndex = {},
-    itemIndex = {},
-    itemNameIndex = {},
     scanner = {
         briskReply = {},
     },
@@ -213,11 +227,48 @@ local function GetPlayerIdentity()
 end
 
 local function GetDB()
-    BearMinimumDB.craft = BearMinimumDB.craft or {}
-    BearMinimumDB.craft.CraftDatabase = BearMinimumDB.craft.CraftDatabase or {}
-    CopyDefaults(defaults, BearMinimumDB.craft.CraftDatabase)
-    BearMinimumDB.craft.CraftDatabase.version = DB_VERSION
-    return BearMinimumDB.craft.CraftDatabase
+    if type(BearMinimumCraftDB) ~= "table" then
+        BearMinimumCraftDB = {}
+    end
+
+    if BearMinimumCraftDB.migratedFromLegacyDB ~= true then
+        local legacy = type(BearMinimumDB) == "table"
+            and type(BearMinimumDB.craft) == "table"
+            and BearMinimumDB.craft.CraftDatabase
+        if type(legacy) == "table" then
+            if type(legacy.characters) == "table"
+                and (type(BearMinimumCraftDB.characters) ~= "table" or next(BearMinimumCraftDB.characters) == nil) then
+                BearMinimumCraftDB.characters = DeepCopyValue(legacy.characters)
+            end
+            if type(legacy.scanner) == "table" and type(BearMinimumCraftDB.scanner) ~= "table" then
+                BearMinimumCraftDB.scanner = DeepCopyValue(legacy.scanner)
+            end
+            if BearMinimumCraftDB.version == nil and legacy.version ~= nil then
+                BearMinimumCraftDB.version = legacy.version
+            end
+        end
+        BearMinimumCraftDB.migratedFromLegacyDB = true
+    end
+
+    CopyDefaults(defaults, BearMinimumCraftDB)
+    BearMinimumCraftDB.version = DB_VERSION
+
+    -- Once migration is verified populated, prune the legacy BearMinimumDB copy so BearMinimum.lua shrinks under 10 MB.
+    if BearMinimumCraftDB.migratedFromLegacyDB == true
+        and type(BearMinimumCraftDB.characters) == "table"
+        and next(BearMinimumCraftDB.characters) ~= nil
+        and type(BearMinimumDB) == "table"
+        and type(BearMinimumDB.craft) == "table"
+        and BearMinimumDB.craft.CraftDatabase ~= nil then
+        BearMinimumDB.craft.CraftDatabase = nil
+    end
+
+    -- Derived lookup indexes live strictly in runtimeIndexes (never persisted to disk).
+    BearMinimumCraftDB.recipeIndex = nil
+    BearMinimumCraftDB.itemIndex = nil
+    BearMinimumCraftDB.itemNameIndex = nil
+
+    return BearMinimumCraftDB
 end
 
 local function GetPlayerFaction()
@@ -263,8 +314,8 @@ local function MigrateCharacterKeyByGUID(db, guid, newKey, newName, newRealm)
                 end
             end
         end
-        if type(db.recipeIndex) == "table" then
-            for _, entry in pairs(db.recipeIndex) do
+        if type(runtimeIndexes.recipeIndex) == "table" then
+            for _, entry in pairs(runtimeIndexes.recipeIndex) do
                 if type(entry) == "table" and type(entry.characters) == "table" and entry.characters[oldKey] ~= nil then
                     local rec = entry.characters[oldKey]
                     if type(rec) == "table" then
@@ -277,8 +328,8 @@ local function MigrateCharacterKeyByGUID(db, guid, newKey, newName, newRealm)
                 end
             end
         end
-        if type(db.itemIndex) == "table" then
-            for _, entry in pairs(db.itemIndex) do
+        if type(runtimeIndexes.itemIndex) == "table" then
+            for _, entry in pairs(runtimeIndexes.itemIndex) do
                 if type(entry) == "table" and type(entry.characters) == "table" and entry.characters[oldKey] ~= nil then
                     local charRecipes = entry.characters[oldKey]
                     if type(charRecipes) == "table" then
@@ -487,13 +538,13 @@ local function GetRecipeItemName(recipe)
 end
 
 local function RebuildItemNameIndex(db)
-    db.itemNameIndex = {}
+    runtimeIndexes.itemNameIndex = {}
 
-    if type(db.itemIndex) ~= "table" then
+    if type(runtimeIndexes.itemIndex) ~= "table" then
         return
     end
 
-    for itemKey, itemEntry in pairs(db.itemIndex) do
+    for itemKey, itemEntry in pairs(runtimeIndexes.itemIndex) do
         local itemName = Trim(itemEntry and itemEntry.itemName)
         if itemName == "" then
             itemName = ExtractNameFromLink(itemEntry and itemEntry.itemLink) or ""
@@ -501,12 +552,12 @@ local function RebuildItemNameIndex(db)
 
         local normalized = NormalizeKey(itemName)
         if normalized ~= "" then
-            db.itemNameIndex[normalized] = db.itemNameIndex[normalized] or {
+            runtimeIndexes.itemNameIndex[normalized] = runtimeIndexes.itemNameIndex[normalized] or {
                 itemName = itemName,
                 itemIDs = {},
             }
 
-            local entry = db.itemNameIndex[normalized]
+            local entry = runtimeIndexes.itemNameIndex[normalized]
             entry.itemName = itemName
             entry.itemIDs[itemKey] = true
         end
@@ -1571,21 +1622,21 @@ local function RemoveRecipeFromIndex(db, characterKey, recipeKey, recipe)
     recipeKey = tostring(recipeKey)
 
     local indexedItemID
-    local recipeEntry = db.recipeIndex and db.recipeIndex[recipeKey]
+    local recipeEntry = runtimeIndexes.recipeIndex and runtimeIndexes.recipeIndex[recipeKey]
     if type(recipeEntry) == "table" then
         indexedItemID = recipeEntry.itemID
         if type(recipeEntry.characters) == "table" then
             recipeEntry.characters[characterKey] = nil
             if not next(recipeEntry.characters) then
-                db.recipeIndex[recipeKey] = nil
+                runtimeIndexes.recipeIndex[recipeKey] = nil
             end
         end
     end
 
     local itemID = recipe and recipe.itemID or indexedItemID
-    if itemID and db.itemIndex then
+    if itemID and runtimeIndexes.itemIndex then
         local itemKey = tostring(itemID)
-        local itemEntry = db.itemIndex[itemKey]
+        local itemEntry = runtimeIndexes.itemIndex[itemKey]
         if type(itemEntry) == "table" then
             if type(itemEntry.characters) == "table" then
                 local characterRecipes = itemEntry.characters[characterKey]
@@ -1606,7 +1657,7 @@ local function RemoveRecipeFromIndex(db, characterKey, recipeKey, recipe)
             local hasCharacter = itemEntry.characters and next(itemEntry.characters) ~= nil
             local hasRecipe = itemEntry.recipes and next(itemEntry.recipes) ~= nil
             if not hasCharacter and not hasRecipe then
-                db.itemIndex[itemKey] = nil
+                runtimeIndexes.itemIndex[itemKey] = nil
             end
         end
     end
@@ -1832,12 +1883,12 @@ local function AddRecipeToIndex(db, characterKey, character, profession, recipe)
     end
 
     local recipeKey = tostring(recipe.recipeID)
-    db.recipeIndex[recipeKey] = db.recipeIndex[recipeKey] or {
+    runtimeIndexes.recipeIndex[recipeKey] = runtimeIndexes.recipeIndex[recipeKey] or {
         recipeID = recipe.recipeID,
         characters = {},
     }
 
-    local recipeEntry = db.recipeIndex[recipeKey]
+    local recipeEntry = runtimeIndexes.recipeIndex[recipeKey]
     recipeEntry.name = recipe.name
     recipeEntry.recipeLink = recipe.recipeLink
     recipeEntry.itemID = recipe.itemID
@@ -1855,13 +1906,13 @@ local function AddRecipeToIndex(db, characterKey, character, profession, recipe)
 
     if recipe.itemID then
         local itemKey = tostring(recipe.itemID)
-        db.itemIndex[itemKey] = db.itemIndex[itemKey] or {
+        runtimeIndexes.itemIndex[itemKey] = runtimeIndexes.itemIndex[itemKey] or {
             itemID = recipe.itemID,
             recipes = {},
             characters = {},
         }
 
-        local itemEntry = db.itemIndex[itemKey]
+        local itemEntry = runtimeIndexes.itemIndex[itemKey]
         itemEntry.itemName = GetRecipeItemName(recipe)
         itemEntry.itemLink = recipe.itemLink
         itemEntry.lastSeen = recipe.lastSeen
@@ -1879,48 +1930,97 @@ end
 local automaticIndexRebuildScheduled = false
 local AUTOMATIC_INDEX_REBUILD_THROTTLE_SECONDS = 3600
 
-local function RebuildIndexesFromStoredRecipes()
-    local db = GetDB()
-    db.recipeIndex = {}
-    db.itemIndex = {}
-    db.itemNameIndex = {}
+local slicedRebuildState = nil
+local SLICED_REBUILD_CHARS_PER_FRAME = 3
 
-    local characterCount = 0
-    local professionCount = 0
-    local recipeCount = 0
+local function IndexSingleCharacter(db, characterKey, character, stats)
+    if type(character) ~= "table" then return end
+    stats.characters = stats.characters + 1
+    character.key = character.key or characterKey
+    character.name = Trim(character.name) ~= "" and Trim(character.name) or characterKey
+    character.realm = Trim(character.realm) ~= "" and Trim(character.realm) or UNKNOWN
 
-    if type(db.characters) == "table" then
-        for characterKey, character in pairs(db.characters) do
-            if type(character) == "table" then
-                characterCount = characterCount + 1
-                character.key = character.key or characterKey
-                character.name = Trim(character.name) ~= "" and Trim(character.name) or characterKey
-                character.realm = Trim(character.realm) ~= "" and Trim(character.realm) or UNKNOWN
+    if type(character.professions) ~= "table" then return end
+    for professionKey, profession in pairs(character.professions) do
+        if type(profession) == "table" then
+            stats.professions = stats.professions + 1
+            profession.key = profession.key or professionKey
+            profession.name = Trim(profession.name) ~= "" and Trim(profession.name) or professionKey
+            profession.normalizedName = NormalizeKey(profession.name)
+            profession.recipeCount = 0
 
-                if type(character.professions) == "table" then
-                    for professionKey, profession in pairs(character.professions) do
-                        if type(profession) == "table" then
-                            professionCount = professionCount + 1
-                            profession.key = profession.key or professionKey
-                            profession.name = Trim(profession.name) ~= "" and Trim(profession.name) or professionKey
-                            profession.normalizedName = NormalizeKey(profession.name)
-                            profession.recipeCount = 0
-
-                            if type(profession.recipes) == "table" then
-                                for _, recipe in pairs(profession.recipes) do
-                                    if type(recipe) == "table" and recipe.recipeID then
-                                        recipe.professionName = recipe.professionName or profession.name
-                                        recipe.professionKey = recipe.professionKey or profession.key
-                                        AddRecipeToIndex(db, characterKey, character, profession, recipe)
-                                        profession.recipeCount = profession.recipeCount + 1
-                                        recipeCount = recipeCount + 1
-                                    end
-                                end
-                            end
-                        end
+            if type(profession.recipes) == "table" then
+                for _, recipe in pairs(profession.recipes) do
+                    if type(recipe) == "table" and recipe.recipeID then
+                        recipe.professionName = recipe.professionName or profession.name
+                        recipe.professionKey = recipe.professionKey or profession.key
+                        AddRecipeToIndex(db, characterKey, character, profession, recipe)
+                        profession.recipeCount = profession.recipeCount + 1
+                        stats.recipes = stats.recipes + 1
                     end
                 end
             end
+        end
+    end
+end
+
+local function FinishSlicedIndexRebuild(state)
+    if not state or state.done then return state and state.stats or nil end
+    state.done = true
+    if slicedRebuildState == state then
+        slicedRebuildState = nil
+    end
+
+    local db = state.db or GetDB()
+    RebuildItemNameIndex(db)
+    if InvalidateCraftabilityResolutionCache then
+        InvalidateCraftabilityResolutionCache()
+    end
+    db.lastIndexRebuild = (GetServerTime and GetServerTime()) or Now()
+
+    local itemCount = 0
+    if type(runtimeIndexes.itemIndex) == "table" then
+        for _ in pairs(runtimeIndexes.itemIndex) do
+            itemCount = itemCount + 1
+        end
+    end
+    state.stats.items = itemCount
+    return state.stats
+end
+
+local function EnsureRuntimeIndexesReady()
+    local state = slicedRebuildState
+    if not state or state.done then
+        return true
+    end
+    local db = state.db or GetDB()
+    local chars = type(db.characters) == "table" and db.characters or {}
+    while state.index <= #state.keys do
+        local ckey = state.keys[state.index]
+        state.index = state.index + 1
+        IndexSingleCharacter(db, ckey, chars[ckey], state.stats)
+    end
+    FinishSlicedIndexRebuild(state)
+    return true
+end
+
+local function RebuildIndexesFromStoredRecipes()
+    slicedRebuildState = nil
+    local db = GetDB()
+    runtimeIndexes.recipeIndex = {}
+    runtimeIndexes.itemIndex = {}
+    runtimeIndexes.itemNameIndex = {}
+
+    local stats = {
+        characters = 0,
+        professions = 0,
+        recipes = 0,
+        items = 0,
+    }
+
+    if type(db.characters) == "table" then
+        for characterKey, character in pairs(db.characters) do
+            IndexSingleCharacter(db, characterKey, character, stats)
         end
     end
 
@@ -1931,18 +2031,61 @@ local function RebuildIndexesFromStoredRecipes()
     db.lastIndexRebuild = Now()
 
     local itemCount = 0
-    if type(db.itemIndex) == "table" then
-        for _ in pairs(db.itemIndex) do
+    if type(runtimeIndexes.itemIndex) == "table" then
+        for _ in pairs(runtimeIndexes.itemIndex) do
             itemCount = itemCount + 1
         end
     end
+    stats.items = itemCount
 
-    return {
-        characters = characterCount,
-        professions = professionCount,
-        recipes = recipeCount,
-        items = itemCount,
+    return stats
+end
+
+local function StartSlicedIndexRebuild(db)
+    db = db or GetDB()
+    if not (C_Timer and type(C_Timer.After) == "function") then
+        return RebuildIndexesFromStoredRecipes()
+    end
+
+    runtimeIndexes.recipeIndex = {}
+    runtimeIndexes.itemIndex = {}
+    runtimeIndexes.itemNameIndex = {}
+
+    local keys = {}
+    if type(db.characters) == "table" then
+        for ckey in pairs(db.characters) do
+            keys[#keys + 1] = ckey
+        end
+    end
+
+    local state = {
+        db = db,
+        keys = keys,
+        index = 1,
+        done = false,
+        stats = { characters = 0, professions = 0, recipes = 0, items = 0 },
     }
+    slicedRebuildState = state
+
+    local function Step()
+        if state.done or slicedRebuildState ~= state then return end
+        local chars = type(state.db.characters) == "table" and state.db.characters or {}
+        local processed = 0
+        while state.index <= #state.keys and processed < SLICED_REBUILD_CHARS_PER_FRAME do
+            local ckey = state.keys[state.index]
+            state.index = state.index + 1
+            IndexSingleCharacter(state.db, ckey, chars[ckey], state.stats)
+            processed = processed + 1
+        end
+        if state.index <= #state.keys then
+            C_Timer.After(0, Step)
+        else
+            FinishSlicedIndexRebuild(state)
+        end
+    end
+
+    C_Timer.After(0, Step)
+    return state.stats
 end
 
 local function ScheduleAutomaticIndexRebuild(reason, delaySeconds)
@@ -2098,10 +2241,69 @@ function CSCD_ScheduleOpenProfessionScan(reason)
     end
 end
 
+local SECONDARY_PROFESSION_SKILL_LINES = {
+    [185] = true, -- Cooking
+    [356] = true, -- Fishing
+    [794] = true, -- Archaeology
+}
+
+local SECONDARY_PROFESSION_NAMES = {
+    cooking = true,
+    fishing = true,
+    archaeology = true,
+}
+
+local function IsSecondaryProfessionRecord(professionKey, profession)
+    local slID = profession and tonumber(profession.skillLineID)
+    if slID and SECONDARY_PROFESSION_SKILL_LINES[slID] then
+        return true
+    end
+    local nameKey = NormalizeKey(profession and profession.name or professionKey)
+    return SECONDARY_PROFESSION_NAMES[nameKey] == true
+end
+
+local function NameMatchesLiveBaseProfession(candidateName, seenNames)
+    if type(candidateName) ~= "string" then return false end
+    local lower = Trim(candidateName):lower()
+    if lower == "" then return false end
+    if seenNames[lower] then return true end
+    for liveName in pairs(seenNames) do
+        local suffix = " " .. liveName
+        if #lower > #suffix and lower:sub(-#suffix) == suffix then
+            return true
+        end
+    end
+    return false
+end
+
+local function IsStoredProfessionActive(professionKey, rec, seen, seenSkillLines, seenNames)
+    if seen[professionKey] then return true end
+    if IsSecondaryProfessionRecord(professionKey, rec) then return true end
+    if type(rec) ~= "table" then return false end
+
+    local slID = tonumber(rec.skillLineID)
+    if slID and seenSkillLines[slID] then return true end
+
+    local parentID = tonumber(rec.parentProfessionID) or tonumber(rec.parentSkillLineID)
+    if parentID and seenSkillLines[parentID] then return true end
+
+    if NameMatchesLiveBaseProfession(rec.parentProfessionName, seenNames)
+        or NameMatchesLiveBaseProfession(rec.baseProfessionName, seenNames)
+        or NameMatchesLiveBaseProfession(rec.name, seenNames)
+        or NameMatchesLiveBaseProfession(rec.professionName, seenNames) then
+        return true
+    end
+
+    return false
+end
+
 function CSCD_UpdateCurrentCharacterProfessions()
-    local character = GetCurrentCharacterRecord()
+    local db = GetDB()
+    local character, characterKey = GetCurrentCharacterRecord()
     local professionList = ReadProfessionSlots()
     local seen = {}
+    local seenSkillLines = {}
+    local seenNames = {}
 
     for _, professionData in ipairs(professionList) do
         local profession, professionKey = GetProfessionRecord(character, professionData)
@@ -2109,6 +2311,33 @@ function CSCD_UpdateCurrentCharacterProfessions()
         profession.concentration = ReadLiveConcentrationForSkillLine(profession.skillLineID) or profession.concentration
         profession.lastConcentrationUpdate = profession.concentration and Now() or profession.lastConcentrationUpdate
         seen[professionKey] = true
+        if profession.skillLineID then
+            seenSkillLines[tonumber(profession.skillLineID)] = true
+        end
+        local baseName = Trim(professionData.name or profession.name or ""):lower()
+        if baseName ~= "" then
+            seenNames[baseName] = true
+        end
+    end
+
+    -- Prune dropped primary professions only when GetProfessions() returned valid live data.
+    -- Matches expansion-level records (skillLineID = nil) by parent ID or base/suffix name.
+    -- Secondary professions (Cooking/Fishing/Archaeology) are preserved to guard against partial slot loads.
+    if next(seen) ~= nil and type(character.professions) == "table" then
+        local staleKeys = {}
+        for professionKey, profession in pairs(character.professions) do
+            if not IsStoredProfessionActive(professionKey, profession, seen, seenSkillLines, seenNames) then
+                staleKeys[#staleKeys + 1] = professionKey
+            end
+        end
+
+        if #staleKeys > 0 then
+            for _, staleKey in ipairs(staleKeys) do
+                ClearProfessionRecipesFromIndex(db, characterKey, character.professions[staleKey])
+                character.professions[staleKey] = nil
+            end
+            RebuildIndexesFromStoredRecipes()
+        end
     end
 
     character.lastProfessionUpdate = Now()
@@ -2150,6 +2379,13 @@ function CSCD_ScanOpenProfessionRecipes(showProgress)
     profession.concentration = ReadLiveConcentrationForSkillLine(profession.skillLineID) or profession.concentration
     profession.lastConcentrationUpdate = profession.concentration and Now() or profession.lastConcentrationUpdate
 
+    if not showScanProgress
+        and (tonumber(profession.recipeCount) or 0) > 0
+        and ProfessionRecipeSnapshotMatchesIDs(profession, recipeIDs) then
+        profession.lastRecipeScan = Now()
+        return profession.recipeCount
+    end
+
     PruneDuplicateProfessionRecipeSnapshots(db, characterKey, character, profession, recipeIDs)
     ClearProfessionRecipesFromIndex(db, characterKey, profession)
     profession.recipes = {}
@@ -2184,21 +2420,23 @@ function CSCD_ScanOpenProfessionRecipes(showProgress)
 end
 
 function CSCD_GetRecipeIndex(recipeID)
+    EnsureRuntimeIndexesReady()
     local db = GetDB()
     if not recipeID then
         return nil
     end
 
-    return db.recipeIndex and db.recipeIndex[tostring(recipeID)] or nil
+    return runtimeIndexes.recipeIndex and runtimeIndexes.recipeIndex[tostring(recipeID)] or nil
 end
 
 function CSCD_GetItemIndex(itemID)
+    EnsureRuntimeIndexesReady()
     local db = GetDB()
     if not itemID then
         return nil
     end
 
-    return db.itemIndex and db.itemIndex[tostring(itemID)] or nil
+    return runtimeIndexes.itemIndex and runtimeIndexes.itemIndex[tostring(itemID)] or nil
 end
 
 CSCD.DB = CSCD_DB
@@ -2233,29 +2471,30 @@ local function ParseItemQuery(query)
 end
 
 local function FindItemIndexes(query)
+    EnsureRuntimeIndexesReady()
     local db = GetDB()
     local itemID, normalizedName = ParseItemQuery(query)
     local results = {}
 
     if itemID then
         local itemKey = tostring(itemID)
-        if db.itemIndex and db.itemIndex[itemKey] then
-            results[itemKey] = db.itemIndex[itemKey]
+        if runtimeIndexes.itemIndex and runtimeIndexes.itemIndex[itemKey] then
+            results[itemKey] = runtimeIndexes.itemIndex[itemKey]
         end
 
         return results, itemID, normalizedName
     end
 
     if normalizedName and normalizedName ~= "" then
-        if type(db.itemNameIndex) ~= "table" or not next(db.itemNameIndex) then
+        if type(runtimeIndexes.itemNameIndex) ~= "table" or not next(runtimeIndexes.itemNameIndex) then
             RebuildItemNameIndex(db)
         end
 
-        local nameEntry = db.itemNameIndex and db.itemNameIndex[normalizedName]
+        local nameEntry = runtimeIndexes.itemNameIndex and runtimeIndexes.itemNameIndex[normalizedName]
         if type(nameEntry) == "table" and type(nameEntry.itemIDs) == "table" then
             for itemKey in pairs(nameEntry.itemIDs) do
-                if db.itemIndex and db.itemIndex[itemKey] then
-                    results[itemKey] = db.itemIndex[itemKey]
+                if runtimeIndexes.itemIndex and runtimeIndexes.itemIndex[itemKey] then
+                    results[itemKey] = runtimeIndexes.itemIndex[itemKey]
                 end
             end
         end
@@ -2530,13 +2769,13 @@ local function RecipeEntryMatchesNormalizedName(recipeEntry, normalizedName)
 end
 
 local function AddRecipeNameFallbackResults(db, results, seen, normalizedName)
-    if type(db) ~= "table" or type(db.recipeIndex) ~= "table" or normalizedName == nil or normalizedName == "" then
+    if type(db) ~= "table" or type(runtimeIndexes.recipeIndex) ~= "table" or normalizedName == nil or normalizedName == "" then
         return 0
     end
 
     local recipeMatchCount = 0
 
-    for recipeKey, recipeEntry in pairs(db.recipeIndex) do
+    for recipeKey, recipeEntry in pairs(runtimeIndexes.recipeIndex) do
         if RecipeEntryMatchesNormalizedName(recipeEntry, normalizedName) then
             recipeMatchCount = recipeMatchCount + 1
 
@@ -2719,7 +2958,7 @@ local function BuildCraftingProfessionLookupCache()
         end
     end
 
-    for _, itemEntry in pairs(db.itemIndex or {}) do
+    for _, itemEntry in pairs(runtimeIndexes.itemIndex or {}) do
         if type(itemEntry) == "table" and type(itemEntry.characters) == "table" then
             for characterKey, recipeMap in pairs(itemEntry.characters) do
                 if type(recipeMap) == "table" then
@@ -2731,7 +2970,7 @@ local function BuildCraftingProfessionLookupCache()
         end
     end
 
-    for _, recipeEntry in pairs(db.recipeIndex or {}) do
+    for _, recipeEntry in pairs(runtimeIndexes.recipeIndex or {}) do
         if type(recipeEntry) == "table" and type(recipeEntry.characters) == "table" then
             for characterKey, characterRecipe in pairs(recipeEntry.characters) do
                 AddFastProfessionRecipe(cache, characterKey, recipeEntry, characterRecipe)
@@ -2855,17 +3094,17 @@ FindProfessionForItemDirect = function(query, crafterName)
     local itemID, normalizedName = ParseItemQuery(query)
     local itemEntries = {}
 
-    if itemID and type(db.itemIndex) == "table" then
-        local itemEntry = db.itemIndex[tostring(itemID)]
+    if itemID and type(runtimeIndexes.itemIndex) == "table" then
+        local itemEntry = runtimeIndexes.itemIndex[tostring(itemID)]
         if itemEntry then
             itemEntries[tostring(itemID)] = itemEntry
         end
-    elseif normalizedName and normalizedName ~= "" and type(db.itemNameIndex) == "table" and next(db.itemNameIndex) then
-        local nameEntry = db.itemNameIndex[normalizedName]
+    elseif normalizedName and normalizedName ~= "" and type(runtimeIndexes.itemNameIndex) == "table" and next(runtimeIndexes.itemNameIndex) then
+        local nameEntry = runtimeIndexes.itemNameIndex[normalizedName]
         if type(nameEntry) == "table" and type(nameEntry.itemIDs) == "table" then
             for itemKey in pairs(nameEntry.itemIDs) do
-                if db.itemIndex and db.itemIndex[itemKey] then
-                    itemEntries[itemKey] = db.itemIndex[itemKey]
+                if runtimeIndexes.itemIndex and runtimeIndexes.itemIndex[itemKey] then
+                    itemEntries[itemKey] = runtimeIndexes.itemIndex[itemKey]
                 end
             end
         end
@@ -2922,13 +3161,13 @@ local function FindProfessionForItem(query, crafterName)
         return fallbackProfession
     end
 
-    if CountTable(itemEntries) > 0 or normalizedName == nil or normalizedName == "" or type(db.recipeIndex) ~= "table" then
+    if CountTable(itemEntries) > 0 or normalizedName == nil or normalizedName == "" or type(runtimeIndexes.recipeIndex) ~= "table" then
         return ""
     end
 
     fallbackProfession = ""
     fallbackCount = 0
-    for _, recipeEntry in pairs(db.recipeIndex) do
+    for _, recipeEntry in pairs(runtimeIndexes.recipeIndex) do
         if RecipeEntryMatchesNormalizedName(recipeEntry, normalizedName) and type(recipeEntry.characters) == "table" then
             for characterKey, characterRecipe in pairs(recipeEntry.characters) do
                 if type(characterRecipe) == "table" then
@@ -2954,6 +3193,7 @@ local function FindProfessionForItem(query, crafterName)
 end
 
 local function FindCraftersForItem(query)
+    EnsureRuntimeIndexesReady()
     local db = GetDB()
     local itemEntries, itemID, normalizedName = FindItemIndexes(query)
     local results = {}
@@ -3450,8 +3690,8 @@ local function PrintCraftDatabaseSummary()
     local db = GetDB()
     local character, characterKey = GetCurrentCharacterRecord()
     local characterCount = CountTable(db.characters)
-    local recipeCount = CountTable(db.recipeIndex)
-    local itemCount = CountTable(db.itemIndex)
+    local recipeCount = CountTable(runtimeIndexes.recipeIndex)
+    local itemCount = CountTable(runtimeIndexes.itemIndex)
     local currentProfessionCount = CountTable(character.professions)
 
     BearMinimum.Print("CraftDB: " .. characterCount .. " character(s), " .. currentProfessionCount .. " profession(s) on this character, " .. recipeCount .. " indexed recipe(s), " .. itemCount .. " indexed item(s).")
@@ -3593,8 +3833,8 @@ local function PrintBearMinimumHealth()
 
     local db = GetDB()
     local characterCount = CountTable(db.characters)
-    local recipeCount = CountTable(db.recipeIndex)
-    local itemCount = CountTable(db.itemIndex)
+    local recipeCount = CountTable(runtimeIndexes.recipeIndex)
+    local itemCount = CountTable(runtimeIndexes.itemIndex)
     local professionCount = 0
 
     if type(db.characters) == "table" then
@@ -4399,30 +4639,32 @@ frame:SetScript("OnEvent", function(_, event, arg1)
     end
 
     if event == "PLAYER_LOGIN" then
-        CSCD_DB()
+        local db = CSCD_DB()
+        StartSlicedIndexRebuild(db)
         CSCD_UpdateCurrentCharacterProfessions()
         InstallProfessionFrameHooks()
-        ScheduleAutomaticIndexRebuild("login", 3)
-        if C_Timer and C_Timer.After then
-            C_Timer.After(2, function()
-                if CSCD_UpdateCurrentCharacterProfessions then
-                    CSCD_UpdateCurrentCharacterProfessions()
-                end
-                InstallProfessionFrameHooks()
-            end)
-        end
         return
     end
 
     if event == "PLAYER_ENTERING_WORLD" then
-        CSCD_UpdateCurrentCharacterProfessions()
         InstallProfessionFrameHooks()
-        ScheduleAutomaticIndexRebuild("entering_world", 5)
         return
     end
 
     if event == "SKILL_LINES_CHANGED" then
-        CSCD_UpdateCurrentCharacterProfessions()
+        if C_Timer and type(C_Timer.After) == "function" then
+            if not frame.skillLinesDebouncePending then
+                frame.skillLinesDebouncePending = true
+                C_Timer.After(0.25, function()
+                    frame.skillLinesDebouncePending = false
+                    if CSCD_UpdateCurrentCharacterProfessions then
+                        CSCD_UpdateCurrentCharacterProfessions()
+                    end
+                end)
+            end
+        else
+            CSCD_UpdateCurrentCharacterProfessions()
+        end
         return
     end
 

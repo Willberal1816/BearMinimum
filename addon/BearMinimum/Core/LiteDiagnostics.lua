@@ -1,13 +1,36 @@
 -- LiteDiagnostics.lua: ultra-lightweight BearMinimum diagnostics bar (zero OnUpdate).
 local ADDON_NAME = ...
 local MAX_ERRORS = 20
+local MAX_BLOCKED = 25
 
-BearMinimumDB.tools = BearMinimumDB.tools or {}
 local errors = {}
+local blockedLog = {}
 local unreadErrors = 0
 local blockedCount = 0
 local lastBlocked = nil
 local origErrorHandler = nil
+
+local function DiagDB()
+    if type(BearMinimumDiagDB) ~= "table" then BearMinimumDiagDB = {} end
+    if type(BearMinimumDiagDB.errors) ~= "table" then BearMinimumDiagDB.errors = {} end
+    if type(BearMinimumDiagDB.blocked) ~= "table" then BearMinimumDiagDB.blocked = {} end
+    if type(BearMinimumDiagDB.blockedCount) ~= "number" then BearMinimumDiagDB.blockedCount = 0 end
+    while #BearMinimumDiagDB.errors > MAX_ERRORS do
+        table.remove(BearMinimumDiagDB.errors, 1)
+    end
+    while #BearMinimumDiagDB.blocked > MAX_BLOCKED do
+        table.remove(BearMinimumDiagDB.blocked, 1)
+    end
+    return BearMinimumDiagDB
+end
+
+local function SyncFromDiagDB()
+    local db = DiagDB()
+    errors = db.errors
+    blockedLog = db.blocked
+    blockedCount = db.blockedCount
+    lastBlocked = db.lastBlocked
+end
 
 local function Round(v)
     return math.floor((tonumber(v) or 0) + 0.5)
@@ -354,7 +377,13 @@ local function OpenErrors()
 end
 
 eClearBtn:SetScript("OnClick", function()
-    wipe(errors)
+    local db = DiagDB()
+    wipe(db.errors)
+    wipe(db.blocked)
+    db.blockedCount = 0
+    db.lastBlocked = nil
+    errors = db.errors
+    blockedLog = db.blocked
     unreadErrors = 0
     blockedCount = 0
     lastBlocked = nil
@@ -423,24 +452,33 @@ local function Tick()
         cText:SetText(c and string.format("C: %.1f%%", c) or "C: --")
         aText:SetText(a and string.format("A: %.0f%%", a) or "A: --")
         pText:SetText(p and string.format("P: %.0f%%", p) or "P: --")
-        RefreshTaintUI()
+        local taintKey = tostring(#errors) .. ":" .. tostring(blockedCount) .. ":1"
+        if panel._lastTickTaintKey ~= taintKey then
+            panel._lastTickTaintKey = taintKey
+            RefreshTaintUI()
+        end
+    else
+        panel._lastTickTaintKey = nil
     end
 end
 
 -- Capture & suppress Lua error popups cleanly
 local function CaptureError(msg)
+    local db = DiagDB()
+    errors = db.errors
     msg = SafeDiagText(msg or "unknown error")
     local stack = SafeDiagText(debugstack and debugstack(3, 40, 0) or "")
     for _, e in ipairs(errors) do
         if e.msg == msg then
-            e.count = e.count + 1
+            e.count = (e.count or 1) + 1
+            e.t = time and time() or 0
             unreadErrors = unreadErrors + 1
             RefreshBadge()
             return
         end
     end
     if #errors >= MAX_ERRORS then table.remove(errors, 1) end
-    errors[#errors + 1] = { msg = msg, stack = stack, count = 1 }
+    errors[#errors + 1] = { msg = msg, stack = stack, count = 1, t = time and time() or 0 }
     unreadErrors = unreadErrors + 1
     RefreshBadge()
 end
@@ -463,19 +501,31 @@ ev:RegisterEvent("ADDON_ACTION_BLOCKED")
 ev:RegisterEvent("ADDON_ACTION_FORBIDDEN")
 ev:SetScript("OnEvent", function(_, event, addon, fn)
     if event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN" then
-        blockedCount = blockedCount + 1
+        local db = DiagDB()
+        blockedLog = db.blocked
+        blockedCount = (db.blockedCount or 0) + 1
+        db.blockedCount = blockedCount
         local combat = (InCombatLockdown and InCombatLockdown()) and "in combat" or "out of combat"
-        local fnStr = tostring(fn)
-        lastBlocked = string.format("%s | %s | %s (%s)", event, tostring(addon), fnStr, combat)
+        local fnStr = SafeDiagText(fn)
+        local entry = string.format("%s | %s | %s (%s)", event, SafeDiagText(addon), fnStr, combat)
         if fnStr == "UNKNOWN()" or fnStr == "UNKNOWN" then
             local ok, stack = pcall(debugstack, 2, 25, 0)
             if ok and type(stack) == "string" and stack ~= "" then
-                lastBlocked = lastBlocked .. "\nStack:\n" .. stack:gsub("\n+$", "")
+                entry = entry .. "\nStack:\n" .. SafeDiagText(stack):gsub("\n+$", "")
             end
         end
+        lastBlocked = entry
+        db.lastBlocked = entry
+        if #blockedLog >= MAX_BLOCKED then table.remove(blockedLog, 1) end
+        blockedLog[#blockedLog + 1] = { text = entry, t = time and time() or 0 }
         RefreshBadge()
         if panel:IsShown() then RefreshTaintUI() end
     elseif event == "PLAYER_LOGIN" or event == "PLAYER_ENTERING_WORLD" then
+        if event == "PLAYER_LOGIN" then
+            SyncFromDiagDB()
+            RefreshBadge()
+            RefreshTaintUI()
+        end
         if event == "PLAYER_ENTERING_WORLD" and not (addon or fn) then return end
         verText:SetText(GetVersion())
         AnchorBar()
@@ -492,7 +542,7 @@ local function StopDiagTicker()
 end
 local function StartDiagTicker()
     if diagTicker or not ShouldTickDiag() then return end
-    diagTicker = C_Timer.NewTicker(1.0, function()
+    diagTicker = C_Timer.NewTicker(2.0, function()
         if not ShouldTickDiag() then
             StopDiagTicker()
             return
